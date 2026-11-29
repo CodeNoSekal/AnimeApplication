@@ -1,7 +1,10 @@
 package com.dmitry.yume.domain.repository
 
+import com.dmitry.yume.domain.models.AppError
 import com.dmitry.yume.domain.models.SessionState
+import com.dmitry.yume.domain.models.User
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 
 
 sealed interface AuthResult {
@@ -14,8 +17,9 @@ sealed interface AuthResult {
 }
 
 sealed interface SessionRefreshResult {
-    data object Success : SessionRefreshResult
-    data class Error(val message: String) : SessionRefreshResult
+    data object SessionChanged : SessionRefreshResult
+    data class Success(val user: User) : SessionRefreshResult
+    data class Error(val error: AppError) : SessionRefreshResult
 }
 
 sealed interface ProfileDataResult<out T> {
@@ -41,7 +45,7 @@ interface AuthRepository {
     suspend fun logout(): OperationResult
     suspend fun logoutAll(): OperationResult
     suspend fun validateSession()
-    val sessionState: Flow<SessionState>
+    val sessionState: StateFlow<SessionState>
     suspend fun refreshCurrentUser(): SessionRefreshResult
     suspend fun updateProfile(username: String, displayName: String): OperationResult
     suspend fun checkUsername(username: String): ProfileDataResult<Boolean>

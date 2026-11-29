@@ -7,15 +7,16 @@ import com.dmitry.yume.domain.models.Progress
 import com.dmitry.yume.domain.models.ProgressData
 import com.dmitry.yume.domain.models.ProgressItemData
 import com.dmitry.yume.domain.models.Status
-import com.dmitry.yume.domain.models.Profile
+import com.dmitry.yume.domain.models.UserStats
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 
 interface MeRepository {
     val libraryUpdates: Flow<Map<Int, Status>>
+    suspend fun getStats(): UserStatsResult
     suspend fun putProgress(progress: Progress): OperationResult
     suspend fun getProgress(): ProgressResult
     suspend fun getProgressById(id: Int): CurrentProgressResult
-    suspend fun getProfile(): ProfileResult
     suspend fun clearProgress(id: Int): OperationResult
     suspend fun clearAllProgress(): OperationResult
     suspend fun getStatus(id: Int): StatusResult
@@ -55,7 +56,7 @@ sealed interface StatusResult {
 }
 
 
-sealed interface ProfileResult {
-    data class Success(val profile: Profile) : ProfileResult
-    data class Error(val error: AppError) : ProfileResult
+sealed interface UserStatsResult {
+    data class Success(val userStats: UserStats) : UserStatsResult
+    data class Error(val error: AppError) : UserStatsResult
 }

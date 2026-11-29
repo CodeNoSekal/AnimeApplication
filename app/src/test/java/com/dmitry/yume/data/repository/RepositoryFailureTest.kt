@@ -211,7 +211,7 @@ class RepositoryFailureTest {
         val deletedContinueIds = mutableListOf<Int>()
         override suspend fun putProgress(progressRequest: ProgressRequest) = putProgressBlock()
         override suspend fun getProfileLists(): com.dmitry.yume.data.response.ProfileListsResponse = error("not used")
-        override suspend fun getProfile(): com.dmitry.yume.data.response.ProfileResponse = error("not used")
+        override suspend fun getStats(): com.dmitry.yume.data.response.UserStatsResponse = error("not used")
         override suspend fun getProgress(): ProgressResponse = progressResponse()
         override suspend fun getProgressById(id: Int): ProgressItemResponse = error("not used")
         override suspend fun deleteFromContinue(id: Int) {

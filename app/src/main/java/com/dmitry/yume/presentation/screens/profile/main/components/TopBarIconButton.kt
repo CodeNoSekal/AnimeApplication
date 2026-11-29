@@ -2,13 +2,16 @@ package com.dmitry.yume.presentation.screens.profile.main.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -25,20 +28,28 @@ fun TopBarIconButton(
 ) {
     Surface(
         modifier = modifier
-            .size(40.dp)
+            .size(45.dp)
         ,
         onClick = onClick,
         shape = RoundedCornerShape(12.dp),
-        color = colors.surfaceCard.copy(alpha = 0.7f),
-        border = BorderStroke(1.dp, colors.line)
+        color = colors.surfaceCard.copy(alpha = 0.6f),
+        border = BorderStroke(1.dp, colors.line),
+
     ) {
-        Icon(
-            painter = painterResource(icon),
-            contentDescription = null,
+        Box(
             modifier = Modifier
-                .padding(12.dp),
-            tint = colors.textPrimary.copy(alpha = 0.8f)
-        )
+                .fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = null,
+                modifier = Modifier
+                    .size(16.dp),
+                tint = colors.textPrimary.copy(alpha = 0.8f)
+            )
+        }
+
     }
 }
 

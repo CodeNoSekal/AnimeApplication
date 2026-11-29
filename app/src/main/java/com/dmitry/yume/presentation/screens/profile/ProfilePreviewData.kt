@@ -1,14 +1,13 @@
 package com.dmitry.yume.presentation.screens.profile
 
 import com.dmitry.yume.domain.models.LibraryStatusItem
-import com.dmitry.yume.domain.models.Profile
+import com.dmitry.yume.domain.models.UserStats
 import com.dmitry.yume.domain.models.ProfileLibrary
-import com.dmitry.yume.domain.models.ProfileUser
 import com.dmitry.yume.domain.models.ProfileWatch
 import com.dmitry.yume.domain.models.User
+import com.dmitry.yume.presentation.screens.profile.edit.EditProfileForm
 import com.dmitry.yume.presentation.screens.profile.edit.EditProfileViewState
-import com.dmitry.yume.presentation.screens.profile.edit.UsernameCheck
-import com.dmitry.yume.presentation.screens.profile.settings.ProfileSettingsViewState
+import com.dmitry.yume.presentation.screens.profile.edit.UsernameStatus
 
 // Fake addresses: they are not real links, PreviewImages maps them to local drawables.
 private const val FRIEREN = "preview://frieren"
@@ -37,43 +36,27 @@ object ProfilePreviewData {
         lastWatchedText = "вчера",
     )
 
-    val user = ProfileUser(
+    val user = User(
         id = 42,
         email = "dmitry@example.com",
         emailVerified = true,
         username = "dmitry",
         displayName = "Дмитрий",
-        avatar = FRIEREN,
         isPremium = true,
         premiumUntil = "2027-01-15",
-        memberFor = "2 года",
+        avatarUrl = FRIEREN,
+        isAdmin = false,
     )
 
     // Screen 5: verified PRO user with a full library.
-    val profile = Profile(
-        user = user,
+    val userStats = UserStats(
         watch = watch,
         library = library,
     )
 
-    // Screen 6: same user, email not confirmed yet.
-    val unverifiedProfile = profile.copy(
-        user = user.copy(emailVerified = false),
-    )
 
     // Worst case: just registered, nothing filled in and nothing watched.
-    val newProfile = Profile(
-        user = ProfileUser(
-            id = 43,
-            email = "new@example.com",
-            emailVerified = true,
-            username = "user_43",
-            displayName = null,
-            avatar = NO_AVATAR,
-            isPremium = false,
-            premiumUntil = null,
-            memberFor = "меньше дня",
-        ),
+    val newUserStats = UserStats(
         watch = ProfileWatch(
             watchedHours = 0,
             lastWatchedText = "ещё не смотрели",
@@ -88,14 +71,6 @@ object ProfilePreviewData {
         ),
     )
 
-    // Worst case: texts that do not fit in one line.
-    val longNamesProfile = profile.copy(
-        user = user.copy(
-            username = "очень_длинный_логин_пользователя",
-            displayName = "Очень длинное отображаемое имя пользователя",
-            email = "very.long.email.address.for.testing@example.com",
-        ),
-    )
 
     // Session user for the edit and settings screens, same person as `user`.
     val sessionUser = User(
@@ -111,28 +86,12 @@ object ProfilePreviewData {
     )
 
     // Screen 7: form filled from the session user, login is free.
-    val editState = EditProfileViewState(
-        displayName = sessionUser.displayName,
-        username = sessionUser.username,
-        usernameCheck = UsernameCheck.Available,
+    val editState = EditProfileViewState.Editing(
+        form = EditProfileForm(
+            user = sessionUser,
+            displayName = sessionUser.displayName,
+            username = sessionUser.username,
+            usernameCheck = UsernameStatus.Available,
+        ),
     )
-
-    val editStateChecking = editState.copy(
-        username = "dmitry_new",
-        usernameCheck = UsernameCheck.Checking,
-    )
-
-    val editStateTaken = editState.copy(
-        username = "admin",
-        usernameCheck = UsernameCheck.Taken,
-    )
-
-    val editStateSaving = editState.copy(isSaving = true)
-
-    // Screens 9–12.
-    val settingsState = ProfileSettingsViewState()
-
-    val settingsSaving = ProfileSettingsViewState(isSaving = true)
-
-    val settingsError = ProfileSettingsViewState(error = "Неверный пароль")
 }

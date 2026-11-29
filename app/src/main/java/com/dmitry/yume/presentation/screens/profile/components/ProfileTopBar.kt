@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.R
 import com.dmitry.yume.presentation.ui.theme.YumeTheme
@@ -55,10 +56,15 @@ fun ProfileTopBar(title: String, onBackClick: () -> Unit) {
                         contentDescription = "Назад",
                         tint = MaterialTheme.colorScheme.onBackground,
                     )
-                    Text(title, style = YumeType.h3, color = YumeTheme.colors.textPrimary)
+                    Text(
+                        text = title,
+                        style = YumeType.h3.copy(
+                            fontWeight = FontWeight.ExtraBold
+                        ),
+                        color = YumeTheme.colors.textPrimary
+                    )
                 }
             }
-            HorizontalDivider(thickness = 1.dp, color = YumeTheme.colors.line)
         }
     }
 }

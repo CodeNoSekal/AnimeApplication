@@ -4,7 +4,8 @@ sealed interface SessionState {
     data object Loading : SessionState
     data object Guest : SessionState
     data class Authenticated(
-        val user: User
+        val user: User,
+        val generation: Long,
     ) : SessionState
 
     data object Unavailable : SessionState

@@ -37,6 +37,10 @@ android {
         compose = true
         buildConfig = true
     }
+    testOptions {
+        // android.util.Log is a stub in JVM unit tests: return defaults instead of throwing.
+        unitTests.isReturnDefaultValues = true
+    }
 }
 kotlin {
     jvmToolchain(17)
@@ -54,6 +58,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.androidx.room.ktx)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.junit)

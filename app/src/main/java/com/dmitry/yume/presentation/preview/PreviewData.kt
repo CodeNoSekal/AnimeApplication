@@ -1,7 +1,10 @@
 package com.dmitry.yume.presentation.preview
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toDrawable
@@ -19,6 +22,7 @@ import com.dmitry.yume.domain.models.Provider
 import com.dmitry.yume.domain.models.RankedAnime
 import com.dmitry.yume.domain.models.Season
 import com.dmitry.yume.domain.models.Section
+import com.dmitry.yume.presentation.ui.theme.YumeTheme
 
 // Fake addresses: they are not real links, PreviewImages maps them to local drawables.
 private const val DANDADAN = "preview://dandadan"
@@ -147,6 +151,8 @@ fun PreviewImages(content: @Composable () -> Unit) {
         drawable.asImage()
     }
     CompositionLocalProvider(LocalAsyncImagePreviewHandler provides handler) {
-        content()
+        Box(Modifier.background(YumeTheme.colors.surfaceBg)) {
+            content()
+        }
     }
 }

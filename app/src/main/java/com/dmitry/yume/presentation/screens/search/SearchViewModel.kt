@@ -5,9 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
-import com.dmitry.yume.domain.usecase.SearchAnimeUseCase
-import com.dmitry.yume.domain.usecase.GetAnimeByIdUseCase
 import com.dmitry.yume.domain.repository.AnimeDetailResult
+import com.dmitry.yume.domain.repository.AnimeRepository
 import com.dmitry.yume.domain.repository.SearchHistoryRepository
 import com.dmitry.yume.domain.models.Anime
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -33,8 +32,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
-    private val search: SearchAnimeUseCase,
-    private val getAnimeById: GetAnimeByIdUseCase,
+    private val animeRepository: AnimeRepository,
     private val historyRepository: SearchHistoryRepository,
 ) : ViewModel() {
     private val _queryState = MutableStateFlow(TextFieldValue())
@@ -54,7 +52,7 @@ class SearchViewModel @Inject constructor(
             val items = coroutineScope {
                 ids.map { id ->
                     async {
-                        when (val result = getAnimeById(id)) {
+                        when (val result = animeRepository.getAnimeById(id)) {
                             is AnimeDetailResult.Success -> result.anime.let { anime ->
                                 Anime(
                                     id = anime.id,
@@ -99,7 +97,7 @@ class SearchViewModel @Inject constructor(
             .distinctUntilChanged()
             .flatMapLatest { q ->
                 if (q.isBlank()) flowOf(PagingData.empty())
-                else search(q)
+                else animeRepository.searchAnime(q)
             }
             .cachedIn(viewModelScope)
 }

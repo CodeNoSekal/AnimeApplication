@@ -1,5 +1,6 @@
 package com.dmitry.yume.data.repository
 
+import android.util.Log
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
@@ -11,13 +12,14 @@ import com.dmitry.yume.data.request.ScoreRequest
 import com.dmitry.yume.data.response.toDomain
 import com.dmitry.yume.data.toAppError
 import com.dmitry.yume.domain.models.Anime
+import com.dmitry.yume.domain.models.UserStats
 import com.dmitry.yume.domain.models.Progress
 import com.dmitry.yume.domain.models.Status
 import com.dmitry.yume.domain.repository.CurrentProgressResult
 import com.dmitry.yume.domain.repository.MeRepository
 import com.dmitry.yume.domain.repository.OperationResult
 import com.dmitry.yume.domain.repository.ProgressResult
-import com.dmitry.yume.domain.repository.ProfileResult
+import com.dmitry.yume.domain.repository.UserStatsResult
 import com.dmitry.yume.domain.repository.StatusResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.CancellationException
@@ -34,7 +36,18 @@ class MeRepositoryImpl @Inject constructor(
 
     private val _libraryUpdates = MutableStateFlow<Map<Int, Status>>(emptyMap())
     override val libraryUpdates = _libraryUpdates.asStateFlow()
+
     private val librarySources = CopyOnWriteArraySet<AnimePagingSource>()
+
+    override suspend fun getStats(): UserStatsResult {
+        return try {
+            UserStatsResult.Success(meApi.getStats().toDomain())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception){
+            UserStatsResult.Error(e.toAppError())
+        }
+    }
 
     override suspend fun putProgress(progress: Progress): OperationResult =
         try {
@@ -59,14 +72,6 @@ class MeRepositoryImpl @Inject constructor(
         } catch (e: Exception) {
             return ProgressResult.Error(e.safeMessage("Не удалось загрузить прогресс"))
         }
-    }
-
-    override suspend fun getProfile(): ProfileResult = try {
-        ProfileResult.Success(meApi.getProfile().toDomain())
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception){
-        return ProfileResult.Error(e.toAppError())
     }
 
     override suspend fun getProgressById(id: Int): CurrentProgressResult {
@@ -226,9 +231,11 @@ class MeRepositoryImpl @Inject constructor(
         librarySources.forEach { it.invalidate() }
     }
 
-    private fun Exception.safeMessage(fallback: String): String =
-        when (this) {
+    private fun Exception.safeMessage(fallback: String): String {
+        Log.e("MeRepository", fallback, this)
+        return when (this) {
             is HttpException -> "$fallback (HTTP ${code()})"
             else -> message?.takeIf { it.isNotBlank() } ?: fallback
         }
+    }
 }

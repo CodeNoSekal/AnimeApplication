@@ -2,7 +2,10 @@ package com.dmitry.yume.presentation.screens.profile.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dmitry.yume.domain.models.AppError
+import com.dmitry.yume.domain.models.SessionState
 import com.dmitry.yume.domain.repository.AuthRepository
+import com.dmitry.yume.domain.repository.MeRepository
 import com.dmitry.yume.domain.repository.OperationResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,71 +16,55 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ProfileSettingsViewModel @Inject constructor(
-    private val repository: AuthRepository,
+    private val authRepository: AuthRepository,
+    private val meRepository: MeRepository,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(ProfileSettingsViewState())
+    private val _state = MutableStateFlow<ProfileSettingsViewState>(ProfileSettingsViewState.Loading)
     val state = _state.asStateFlow()
 
-    fun changeEmail(email: String, password: String) {
-        if (email.isBlank() || password.isBlank()) {
-            _state.update { it.copy(error = "Заполните почту и текущий пароль") }
-            return
+    init {
+        viewModelScope.launch {
+            authRepository.sessionState.collect { session ->
+                when (session) {
+                    SessionState.Loading -> {
+                        _state.value = ProfileSettingsViewState.Loading
+                    }
+
+                    SessionState.Guest -> {
+                        _state.value = ProfileSettingsViewState.Guest
+                    }
+
+                    is SessionState.Authenticated -> {
+                        _state.value = ProfileSettingsViewState.Success(
+                            user = session.user
+                        )
+                    }
+
+                    SessionState.Unavailable -> {
+                        _state.value = ProfileSettingsViewState.Error(AppError.NoConnection)
+                    }
+                }
+            }
         }
-        runAction(
-            action = { repository.changeEmail(email, password) },
-            successMessage = "Код подтверждения отправлен на новую почту",
-            emailChanged = true,
-        )
     }
 
-    fun changePassword(current: String, new: String, confirmation: String) {
-        when {
-            current.isBlank() -> _state.update { it.copy(error = "Введите текущий пароль") }
-            new.length < 8 -> _state.update { it.copy(error = "Новый пароль должен содержать минимум 8 символов") }
-            new != confirmation -> _state.update { it.copy(error = "Пароли не совпадают") }
-            else -> runAction(
-                action = { repository.changePassword(current, new) },
-                successMessage = "Пароль изменён",
-            )
+    fun logout() {
+        viewModelScope.launch {
+            when (val result = authRepository.logout()) {
+                OperationResult.Success -> Unit
+                is OperationResult.Error -> {
+                    // Показать result.message пользователю.
+                }
+            }
         }
     }
 
     fun logoutAll() {
-        runAction(
-            action = repository::logoutAll,
-            successMessage = "Все сеансы завершены",
-            loggedOut = true,
-        )
-    }
-
-    fun consumeMessage() {
-        _state.update { it.copy(message = null, emailChanged = false, loggedOut = false) }
-    }
-
-    fun dismissError() {
-        _state.update { it.copy(error = null) }
-    }
-
-    private fun runAction(
-        action: suspend () -> OperationResult,
-        successMessage: String,
-        emailChanged: Boolean = false,
-        loggedOut: Boolean = false,
-    ) {
-        if (_state.value.isSaving) return
         viewModelScope.launch {
-            _state.update { it.copy(isSaving = true, error = null, message = null) }
-            when (val result = action()) {
-                OperationResult.Success -> _state.update {
-                    it.copy(
-                        isSaving = false,
-                        message = successMessage,
-                        emailChanged = emailChanged,
-                        loggedOut = loggedOut,
-                    )
-                }
-                is OperationResult.Error -> _state.update {
-                    it.copy(isSaving = false, error = result.message)
+            when (val result = authRepository.logoutAll()) {
+                OperationResult.Success -> Unit
+                is OperationResult.Error -> {
+                    // Показать result.message пользователю.
                 }
             }
         }

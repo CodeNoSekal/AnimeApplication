@@ -48,7 +48,7 @@ fun SeasonCard(
         modifier = Modifier
             .fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        color = colors.accent,
+        color = colors.surfaceCard,
         border = BorderStroke(1.dp, colors.lineStrong),
     ) {
         Box{
@@ -72,7 +72,7 @@ fun SeasonCard(
                             trim = LineHeightStyle.Trim.Both
                         )
                     ),
-                    color = MaterialTheme.colorScheme.background
+                    color = colors.accent
                 )
 
                 val digitIcons = listOf(
@@ -89,7 +89,7 @@ fun SeasonCard(
                             contentDescription = null,
                             modifier = Modifier
                                 .height(100.dp),
-                            tint = MaterialTheme.colorScheme.background
+                            tint =colors.textPrimary
                         )
                     }
                 }

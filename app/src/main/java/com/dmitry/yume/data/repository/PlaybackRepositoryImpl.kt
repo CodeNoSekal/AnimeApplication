@@ -1,5 +1,6 @@
 package com.dmitry.yume.data.repository
 
+import android.util.Log
 import com.dmitry.yume.data.api.PlaybackApi
 import com.dmitry.yume.data.request.ResolvePlaybackRequest
 import com.dmitry.yume.data.response.toDomain
@@ -41,6 +42,7 @@ class PlaybackRepositoryImpl @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception){
+            Log.e("PlaybackRepository", "resolvePlayback failed", e)
             return ResolvedPlaybackResult.Error(e.message ?: "Не удалось загрузить плеер")
         }
     }

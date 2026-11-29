@@ -4,9 +4,14 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -22,6 +27,7 @@ import com.dmitry.yume.presentation.navigation.graphs.playbackGraph
 import com.dmitry.yume.presentation.navigation.graphs.profileGraph
 import com.dmitry.yume.presentation.navigation.graphs.explorationGraph
 import com.dmitry.yume.presentation.navigation.graphs.verifyGraph
+import kotlinx.coroutines.launch
 
 @Composable
 fun RootScreen(
@@ -37,6 +43,17 @@ fun RootScreen(
         TopLevelDestination.entries.any { it.graph == dest.route }
     } == true
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val resources = LocalResources.current
+
+    val showMessage: (Int) -> Unit = {messageRes ->
+        val message = resources.getString(messageRes)
+        scope.launch {
+            snackbarHostState.showSnackbar(message)
+        }
+    }
+
     Scaffold(
         bottomBar = {
             if(
@@ -50,7 +67,8 @@ fun RootScreen(
             ){
                 BottomBar(navController)
             }
-        }
+        },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { innerPadding ->
         NavHost(
             navController = navController,
@@ -64,7 +82,7 @@ fun RootScreen(
         ) {
             authGraph(navController)
 
-            verifyGraph(navController)
+            verifyGraph(navController, showMessage = showMessage)
 
             homeGraph(navController)
 
@@ -74,7 +92,7 @@ fun RootScreen(
 
             explorationGraph(navController)
 
-            profileGraph(navController)
+            profileGraph(navController, showMessage = showMessage)
 
             playbackGraph(navController)
         }

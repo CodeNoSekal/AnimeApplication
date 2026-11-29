@@ -4,28 +4,19 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.media3.ui.compose.state.rememberProgressStateWithTickCount
 import com.dmitry.yume.domain.models.AppError
-import com.dmitry.yume.domain.models.Profile
 import com.dmitry.yume.presentation.preview.PreviewImages
 import com.dmitry.yume.presentation.screens.ErrorScreen
 import com.dmitry.yume.presentation.screens.profile.ProfilePreviewData
 import com.dmitry.yume.presentation.screens.profile.ProfileViewModel
 import com.dmitry.yume.presentation.screens.profile.ProfileViewState
-import com.dmitry.yume.presentation.screens.profile.components.Glowing
 import com.dmitry.yume.presentation.ui.theme.YumeTheme
 
 @Composable
@@ -51,15 +42,28 @@ fun ProfileScreen(
             }
 
             ProfileViewState.Guest -> {
-                ProfileGuest()
+                GuestContent()
+            }
+
+            is ProfileViewState.Unverified -> {
+                UnverifiedProfileContent(
+                    user = state.user,
+                    onEditClick = onEditClick,
+                    onSettingsClick = onSettingsClick,
+                    onVerificationClick = onVerificationClick,
+                    isRefreshing = state.isRefreshing,
+                    onRefresh = viewModel::refresh
+                )
             }
 
             is ProfileViewState.Content -> {
                 ProfileContent(
-                    profile = state.profile,
+                    user = state.user,
+                    userStats = state.userStats,
                     onEditClick = onEditClick,
                     onSettingsClick = onSettingsClick,
-                    onVerificationClick = onVerificationClick
+                    isRefreshing = state.isRefreshing,
+                    onRefresh = viewModel::refresh
                 )
             }
 
@@ -74,7 +78,7 @@ fun ProfileScreen(
                 ErrorScreen(
                     title = title,
                     message = message,
-                    onRetry = if (state.error == AppError.NotFound) null else viewModel::load,
+                    onRetry = if (state.error == AppError.NotFound) null else viewModel::refresh,
                     modifier = Modifier.systemBarsPadding()
                 )
             }
@@ -88,25 +92,12 @@ private fun ProfileScreenPreview() {
     YumeTheme {
         PreviewImages {
             ProfileContent(
-                profile = ProfilePreviewData.profile,
+                userStats = ProfilePreviewData.userStats,
                 onEditClick = {},
                 onSettingsClick = {},
-                onVerificationClick = {},
-            )
-        }
-    }
-}
-
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
-@Composable
-private fun ProfileScreenUnverifiedPreview() {
-    YumeTheme {
-        PreviewImages {
-            ProfileContent(
-                profile = ProfilePreviewData.unverifiedProfile,
-                onEditClick = {},
-                onSettingsClick = {},
-                onVerificationClick = {},
+                onRefresh = { },
+                isRefreshing = false,
+                user = ProfilePreviewData.user,
             )
         }
     }

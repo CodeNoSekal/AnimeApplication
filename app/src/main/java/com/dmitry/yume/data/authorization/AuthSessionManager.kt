@@ -55,7 +55,10 @@ class AuthSessionManager @Inject constructor(
         _sessionState.value = if (user == null) {
             SessionState.Loading
         } else {
-            SessionState.Authenticated(user)
+            SessionState.Authenticated(
+                user = user,
+                generation = generation
+            )
         }
     }
 
@@ -112,7 +115,11 @@ class AuthSessionManager @Inject constructor(
         if (generation != expectedGeneration || tokenSnapshot == null) {
             false
         } else {
-            _sessionState.value = SessionState.Authenticated(user)
+            _sessionState.value =
+                SessionState.Authenticated(
+                    user = user,
+                    generation = generation
+                )
             true
         }
     }
@@ -134,7 +141,7 @@ class AuthSessionManager @Inject constructor(
         if (generation != expectedGeneration || state !is SessionState.Authenticated) {
             false
         } else {
-            _sessionState.value = SessionState.Authenticated(transform(state.user))
+            _sessionState.value = state.copy(user = transform(state.user))
             true
         }
     }

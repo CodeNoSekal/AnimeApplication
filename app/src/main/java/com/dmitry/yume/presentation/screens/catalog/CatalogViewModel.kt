@@ -4,10 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import androidx.paging.map
+import com.dmitry.yume.domain.repository.AnimeRepository
 import com.dmitry.yume.domain.repository.GenresResult
-import com.dmitry.yume.domain.usecase.GetAnimeCatalogUseCase
-import com.dmitry.yume.domain.usecase.GetMetaUseCase
-import com.dmitry.yume.domain.usecase.ObserveLibraryUpdatesUseCase
+import com.dmitry.yume.domain.repository.MeRepository
+import com.dmitry.yume.domain.repository.MetaRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -22,14 +22,14 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CatalogViewModel @Inject constructor(
-    private val getAnimeCatalog: GetAnimeCatalogUseCase,
-    private val getMeta: GetMetaUseCase,
-    observeLibraryUpdates: ObserveLibraryUpdatesUseCase
+    private val animeRepository: AnimeRepository,
+    private val metaRepository: MetaRepository,
+    meRepository: MeRepository,
 ) : ViewModel() {
 
     private val _genresState = MutableStateFlow<GenresViewState>(GenresViewState.Loading)
     private val _draftFilters = MutableStateFlow(FilterOptions())
-    private val libraryUpdates = observeLibraryUpdates()
+    private val libraryUpdates = meRepository.libraryUpdates
     private var pagingJob: Job? = null
     private val _catalog = MutableStateFlow(createCatalog(CatalogOptions(), generation = 0))
     val catalog: StateFlow<CatalogSession> = _catalog.asStateFlow()
@@ -48,7 +48,7 @@ class CatalogViewModel @Inject constructor(
         loadJob = viewModelScope.launch {
             _genresState.value = GenresViewState.Loading
 
-            when (val result = getMeta()) {
+            when (val result = metaRepository.getGenres()) {
                 is GenresResult.Success ->
                     _genresState.value = GenresViewState.Success(result.meta)
                 is GenresResult.Error ->
@@ -63,7 +63,7 @@ class CatalogViewModel @Inject constructor(
         val job = SupervisorJob(viewModelScope.coroutineContext[Job])
         pagingJob = job
         val scope = CoroutineScope(viewModelScope.coroutineContext + job)
-        val anime = getAnimeCatalog(options.toDomain())
+        val anime = animeRepository.getAnime(options.toDomain())
             // combine can submit the same generation more than once for library updates.
             .cachedIn(scope)
             .combine(libraryUpdates) { pagingData, updates ->

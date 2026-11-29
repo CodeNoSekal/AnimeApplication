@@ -3,8 +3,7 @@ package com.dmitry.yume.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dmitry.yume.domain.models.SessionState
-import com.dmitry.yume.domain.usecase.ObserveSessionStateUseCase
-import com.dmitry.yume.domain.usecase.ValidateSessionUseCase
+import com.dmitry.yume.domain.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -15,8 +14,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class RootViewModel @Inject constructor(
-    private val validateSession: ValidateSessionUseCase,
-    observeSessionState: ObserveSessionStateUseCase
+    private val repository: AuthRepository,
 ) : ViewModel() {
     private var validationJob: Job? = null
 
@@ -25,7 +23,7 @@ class RootViewModel @Inject constructor(
     }
 
     val sessionState: StateFlow<SessionState> =
-        observeSessionState()
+        repository.sessionState
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),
@@ -36,7 +34,7 @@ class RootViewModel @Inject constructor(
         if (validationJob?.isActive == true) return
 
         validationJob = viewModelScope.launch {
-            validateSession()
+            repository.validateSession()
         }
     }
 }

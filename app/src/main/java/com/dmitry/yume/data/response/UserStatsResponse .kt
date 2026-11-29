@@ -1,16 +1,14 @@
 package com.dmitry.yume.data.response
 
 import com.dmitry.yume.domain.models.LibraryStatusItem
-import com.dmitry.yume.domain.models.Profile
+import com.dmitry.yume.domain.models.UserStats
 import com.dmitry.yume.domain.models.ProfileLibrary
-import com.dmitry.yume.domain.models.ProfileUser
 import com.dmitry.yume.domain.models.ProfileWatch
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 
 @JsonClass(generateAdapter = true)
-data class ProfileResponse(
-    val user: ProfileUserResponse,
+data class UserStatsResponse(
     val watch: ProfileWatchResponse,
     val library: ProfileLibraryResponse,
     val ratings: ProfileRatingResponse,
@@ -20,35 +18,15 @@ data class ProfileResponse(
 )
 
 @JsonClass(generateAdapter = true)
-data class ProfileUserResponse(
-    val id: Int,
-    val email: String,
-    @param:Json(name = "email_verified")
-    val emailVerified: Boolean,
-    val username: String,
-    @param:Json(name = "display_name")
-    val displayName: String? = null,
-    @param:Json(name = "avatar_url")
-    val avatar: String,
-    @param:Json(name = "is_premium")
-    val isPremium: Boolean = false,
-    @param:Json(name = "premium_until")
-    val premiumUntil: String? = null,
-    @param:Json(name = "member_for_text")
-    val memberFor: String,
-)
-
-@JsonClass(generateAdapter = true)
 data class ProfileWatchResponse(
     @param:Json(name = "watched_hours")
-    val watchedHours: Int,
+    val watchedHours: Float,
     @param:Json(name = "last_watched_text")
     val lastWatchedText: String,
 )
 
 @JsonClass(generateAdapter = true)
 data class ProfileLibraryResponse(
-    @param:Json(name = "with_status")
     val total: Int,
     val watching: Int,
     val planned: Int,
@@ -80,20 +58,9 @@ data class MyGenreResponse(
     val count: Int,
 )
 
-fun ProfileResponse.toDomain() = Profile(
-    user = ProfileUser(
-        id = user.id,
-        email = user.email,
-        emailVerified = user.emailVerified,
-        username = user.username,
-        displayName = user.displayName,
-        avatar = user.avatar,
-        isPremium = user.isPremium,
-        premiumUntil = user.premiumUntil,
-        memberFor = user.memberFor
-    ),
+fun UserStatsResponse.toDomain() = UserStats(
     watch = ProfileWatch(
-        watchedHours = watch.watchedHours,
+        watchedHours = watch.watchedHours.toInt(),
         lastWatchedText = watch.lastWatchedText
     ),
     library = ProfileLibrary(
@@ -102,6 +69,7 @@ fun ProfileResponse.toDomain() = Profile(
         planned = library.planned,
         completed = library.completed,
         dropped = library.dropped,
-        lists = library.lists.map { LibraryStatusItem(it.title, it.key, it.count) },
+        lists = library.lists.map {
+            LibraryStatusItem(key = it.key, title = it.title, count = it.count) },
     ),
 )

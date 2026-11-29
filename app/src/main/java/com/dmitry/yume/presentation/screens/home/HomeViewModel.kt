@@ -3,16 +3,10 @@ package com.dmitry.yume.presentation.screens.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dmitry.yume.domain.repository.HomeResult
+import com.dmitry.yume.domain.repository.MeRepository
+import com.dmitry.yume.domain.repository.MetaRepository
 import com.dmitry.yume.domain.repository.OperationResult
 import com.dmitry.yume.domain.repository.ProgressResult
-import com.dmitry.yume.domain.repository.StatusResult
-import com.dmitry.yume.domain.usecase.GetHomeUseCase
-import com.dmitry.yume.domain.usecase.GetProgressUseCase
-import com.dmitry.yume.domain.usecase.ClearAllProgressUseCase
-import com.dmitry.yume.domain.usecase.ClearProgressUseCase
-import com.dmitry.yume.domain.usecase.ObserveLibraryUpdatesUseCase
-import com.dmitry.yume.domain.usecase.PutStatusUseCase
-import com.dmitry.yume.domain.usecase.PutFavoriteUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,13 +22,8 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val getProgress: GetProgressUseCase,
-    private val getHome: GetHomeUseCase,
-    private val putStatus: PutStatusUseCase,
-    private val putFavorite: PutFavoriteUseCase,
-    observeLibraryUpdates: ObserveLibraryUpdatesUseCase,
-    private val clearProgress: ClearProgressUseCase? = null,
-    private val clearAllProgress: ClearAllProgressUseCase? = null,
+    private val meRepository: MeRepository,
+    private val metaRepository: MetaRepository,
 ) : ViewModel() {
 
     private val _progressState = MutableStateFlow<ProgressViewState>(ProgressViewState.Loading)
@@ -43,7 +32,6 @@ class HomeViewModel @Inject constructor(
     val progressActionState = _progressActionState.asStateFlow()
 
     fun clearProgress(animeId: Int) {
-        val action = clearProgress ?: return
         if (_progressActionState.value.isBusy) return
 
         val previousProgress =
@@ -53,7 +41,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             _progressActionState.value = ProgressActionState(removingAnimeId = animeId)
 
-            when (val result = action(animeId)) {
+            when (val result = meRepository.clearProgress(animeId)) {
                 OperationResult.Success -> {
                     _progressActionState.value = ProgressActionState()
                     _progressState.value = ProgressViewState.Success(
@@ -71,7 +59,6 @@ class HomeViewModel @Inject constructor(
     }
 
     fun clearAllProgress() {
-        val action = clearAllProgress ?: return
         if (_progressActionState.value.isBusy) return
 
         val previousProgress =
@@ -81,7 +68,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             _progressActionState.value = ProgressActionState(isClearingAll = true)
 
-            when (val result = action()) {
+            when (val result = meRepository.clearAllProgress()) {
                 OperationResult.Success -> {
                     _progressActionState.value = ProgressActionState()
 
@@ -103,7 +90,7 @@ class HomeViewModel @Inject constructor(
 
     private val _homeState = MutableStateFlow<HomeViewState>(HomeViewState.Loading)
     val homeState: StateFlow<HomeViewState> = combine(
-        _homeState, observeLibraryUpdates()
+        _homeState, meRepository.libraryUpdates
     ) { loaded, updates ->
         if (loaded is HomeViewState.Success) {
             val updatedIndex = loaded.homeData.ranking.map { anime ->
@@ -136,7 +123,7 @@ class HomeViewModel @Inject constructor(
                     _homeState.value = HomeViewState.Loading
                 }
 
-                when (val result = getHome()) {
+                when (val result = metaRepository.getHome()) {
                     is HomeResult.Success -> {
                         _homeState.value = HomeViewState.Success(result.homeData)
                     }
@@ -154,7 +141,7 @@ class HomeViewModel @Inject constructor(
                 if (_progressState.value !is ProgressViewState.Success) {
                     _progressState.value = ProgressViewState.Loading
                 }
-                when (val result = getProgress()) {
+                when (val result = meRepository.getProgress()) {
                     is ProgressResult.Success -> {
                         _progressState.value = ProgressViewState.Success(result.progress)
                     }
@@ -174,7 +161,7 @@ class HomeViewModel @Inject constructor(
                 if (_progressState.value !is ProgressViewState.Success) {
                     _progressState.value = ProgressViewState.Loading
                 }
-                when (val result = getProgress()) {
+                when (val result = meRepository.getProgress()) {
                     is ProgressResult.Success -> {
                         _progressState.value = ProgressViewState.Success(result.progress)
                     }

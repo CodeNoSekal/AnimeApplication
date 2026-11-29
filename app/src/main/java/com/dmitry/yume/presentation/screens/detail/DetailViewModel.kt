@@ -4,13 +4,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dmitry.yume.domain.repository.AnimeDetailResult
+import com.dmitry.yume.domain.repository.AnimeRepository
+import com.dmitry.yume.domain.repository.MeRepository
 import com.dmitry.yume.domain.repository.StatusResult
-import com.dmitry.yume.domain.usecase.GetAnimeByIdUseCase
-import com.dmitry.yume.domain.usecase.GetStatusByIdUseCase
-import com.dmitry.yume.domain.usecase.ObserveLibraryUpdatesUseCase
-import com.dmitry.yume.domain.usecase.PutFavoriteUseCase
 import com.dmitry.yume.domain.usecase.PutScoreUseCase
-import com.dmitry.yume.domain.usecase.PutStatusUseCase
 import com.dmitry.yume.presentation.navigation.Details
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -26,16 +23,13 @@ import javax.inject.Inject
 
 @HiltViewModel
 class DetailViewModel @Inject constructor(
-    private val getAnimeById: GetAnimeByIdUseCase,
-    private val getStatusById: GetStatusByIdUseCase,
-    private val putStatus: PutStatusUseCase,
-    private val putFavorite: PutFavoriteUseCase,
+    private val animeRepository: AnimeRepository,
+    private val meRepository: MeRepository,
     private val putScore: PutScoreUseCase,
-    observeLibraryUpdates: ObserveLibraryUpdatesUseCase,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     private val currentId: Int = checkNotNull(savedStateHandle.get<Int>(Details.ANIME_ID))
-    private val updates = observeLibraryUpdates()
+    private val updates = meRepository.libraryUpdates
     private val _state = MutableStateFlow<DetailViewState>(DetailViewState.Loading)
     val state = combine(_state, updates) { loaded, personalStates ->
         if (loaded is DetailViewState.Success) {
@@ -72,13 +66,13 @@ class DetailViewModel @Inject constructor(
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             if (_state.value !is DetailViewState.Success) _state.value = DetailViewState.Loading
-            when (val result = getAnimeById(currentId)) {
+            when (val result = animeRepository.getAnimeById(currentId)) {
                 is AnimeDetailResult.Success -> _state.value = DetailViewState.Success(result.anime)
                 is AnimeDetailResult.Error ->
                     if (_state.value !is DetailViewState.Success) _state.value = DetailViewState.Error(result.error)
             }
             statusMutationMutex.withLock {
-                when (val result = getStatusById(currentId)) {
+                when (val result = meRepository.getStatus(currentId)) {
                     is StatusResult.Success -> _statusState.value = StatusViewState.Success(result.status)
                     is StatusResult.Error ->
                         if (statusState.value !is StatusViewState.Success) _statusState.value = StatusViewState.Error(result.message)
@@ -90,10 +84,10 @@ class DetailViewModel @Inject constructor(
     fun putFavorite() = mutate {
         val personal = statusState.value as? StatusViewState.Success
             ?: return@mutate StatusResult.Error("Не удалось загрузить личные данные")
-        putFavorite(currentId, !personal.status.favorite)
+        meRepository.putFavorite(currentId, !personal.status.favorite)
     }
 
-    fun putStatus(status: String?) = mutate { putStatus(currentId, status) }
+    fun putStatus(status: String?) = mutate { meRepository.putStatus(currentId, status) }
 
     fun openScoreEditor() {
         if (_actionState.value.isSaving) return

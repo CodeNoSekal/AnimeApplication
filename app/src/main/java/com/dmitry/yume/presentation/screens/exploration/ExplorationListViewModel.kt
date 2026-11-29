@@ -5,8 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import androidx.paging.map
-import com.dmitry.yume.domain.usecase.GetExplorationListUseCase
-import com.dmitry.yume.domain.usecase.ObserveLibraryUpdatesUseCase
+import com.dmitry.yume.domain.repository.ExploreRepository
+import com.dmitry.yume.domain.repository.MeRepository
 import com.dmitry.yume.presentation.navigation.ExplorationList
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -15,8 +15,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ExplorationListViewModel @Inject constructor(
-    private val getExplorationList: GetExplorationListUseCase,
-    observeLibraryUpdates: ObserveLibraryUpdatesUseCase,
+    private val exploreRepository: ExploreRepository,
+    meRepository: MeRepository,
     savedStateHandle: SavedStateHandle
 ): ViewModel() {
     private val currentEndpoint: String = checkNotNull(
@@ -25,9 +25,9 @@ class ExplorationListViewModel @Inject constructor(
 
     val title: String = savedStateHandle.get<String>(ExplorationList.TITLE).orEmpty()
 
-    private val libraryUpdates = observeLibraryUpdates()
+    private val libraryUpdates = meRepository.libraryUpdates
 
-    val anime = getExplorationList(currentEndpoint)
+    val anime = exploreRepository.getCollection(currentEndpoint)
         .cachedIn(viewModelScope)
         .combine(libraryUpdates) { pagingData, updates ->
             pagingData.map { anime ->

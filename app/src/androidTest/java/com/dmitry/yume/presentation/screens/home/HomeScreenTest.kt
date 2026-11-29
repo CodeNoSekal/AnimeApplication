@@ -6,13 +6,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import com.dmitry.yume.domain.models.*
 import com.dmitry.yume.domain.repository.*
-import com.dmitry.yume.domain.usecase.ClearAllProgressUseCase
-import com.dmitry.yume.domain.usecase.ClearProgressUseCase
-import com.dmitry.yume.domain.usecase.GetHomeUseCase
-import com.dmitry.yume.domain.usecase.GetProgressUseCase
-import com.dmitry.yume.domain.usecase.PutStatusUseCase
-import com.dmitry.yume.domain.usecase.PutFavoriteUseCase
-import com.dmitry.yume.domain.usecase.ObserveLibraryUpdatesUseCase
 import com.dmitry.yume.presentation.ui.theme.YumeTheme
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancel
@@ -40,11 +33,7 @@ class HomeScreenTest {
 
     // HomeViewModel starts loading in init, so it is created only after the responses are set up.
     private fun setScreen(onItemClick: (Int) -> Unit = {}) {
-        val model = HomeViewModel(
-            GetProgressUseCase(repository), GetHomeUseCase(repository),
-            PutStatusUseCase(repository), PutFavoriteUseCase(repository), ObserveLibraryUpdatesUseCase(repository),
-            ClearProgressUseCase(repository), ClearAllProgressUseCase(repository)
-        )
+        val model = HomeViewModel(repository, repository)
         vm = model
         compose.setContent { YumeTheme { HomeScreen(onItemClick, {}, model, {}) } }
     }

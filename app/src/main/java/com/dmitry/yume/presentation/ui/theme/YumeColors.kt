@@ -43,3 +43,11 @@ data class YumeColors(
     val lineStrong: Color = YuLineStrong,
     val scrim: Color = YuScrim,
 )
+
+fun YumeColors.statusColor(key: String): Color = when (key) {
+    "watching" -> statusWatching
+    "planned" -> statusPlanned
+    "completed" -> statusCompleted
+    "dropped" -> statusDropped
+    else -> textMuted
+}

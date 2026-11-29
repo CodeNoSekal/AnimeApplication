@@ -1,21 +1,8 @@
 package com.dmitry.yume.domain.models
 
-data class Profile(
-    val user: ProfileUser,
+data class UserStats(
     val watch: ProfileWatch,
     val library: ProfileLibrary,
-)
-
-data class ProfileUser(
-    val id: Int,
-    val email: String,
-    val emailVerified: Boolean,
-    val username: String,
-    val displayName: String?,
-    val avatar: String,
-    val isPremium: Boolean,
-    val premiumUntil: String?,
-    val memberFor: String,
 )
 
 data class ProfileWatch(

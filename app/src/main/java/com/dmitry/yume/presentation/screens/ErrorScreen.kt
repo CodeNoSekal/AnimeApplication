@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,7 +61,8 @@ fun ErrorScreen(
 
         onRetry?.let {
             Button(
-                onClick = it
+                onClick = it,
+                shape = RoundedCornerShape(14.dp)
             ) {
                 Text(
                     text = "Попробовать ещё раз",

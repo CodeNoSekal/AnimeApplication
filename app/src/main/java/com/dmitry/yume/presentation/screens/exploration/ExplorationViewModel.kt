@@ -3,8 +3,8 @@ package com.dmitry.yume.presentation.screens.exploration
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dmitry.yume.domain.repository.ExploreRepository
 import com.dmitry.yume.domain.repository.ExploreResult
-import com.dmitry.yume.domain.usecase.GetExploreDataUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,7 +15,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ExplorationViewModel @Inject constructor(
-    private val getExploreData: GetExploreDataUseCase,
+    private val repository: ExploreRepository,
 ) : ViewModel() {
 
     private val _state: MutableStateFlow<ExplorationViewState> = MutableStateFlow(ExplorationViewState.Loading)
@@ -34,7 +34,7 @@ class ExplorationViewModel @Inject constructor(
                     _state.value = ExplorationViewState.Loading
                 }
 
-                when (val result = getExploreData()){
+                when (val result = repository.getExplore()){
                     is ExploreResult.Success -> {
                         _state.value = ExplorationViewState.Success(result.exploreData)
                     }

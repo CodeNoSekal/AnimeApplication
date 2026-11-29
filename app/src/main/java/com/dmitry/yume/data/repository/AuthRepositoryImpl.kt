@@ -1,5 +1,6 @@
 package com.dmitry.yume.data.repository
 
+import android.util.Log
 import com.dmitry.yume.data.api.AuthApi
 import com.dmitry.yume.data.api.VerificationApi
 import com.dmitry.yume.data.authorization.AuthSessionManager
@@ -13,6 +14,8 @@ import com.dmitry.yume.data.request.RegisterRequest
 import com.dmitry.yume.data.request.VerifyRequest
 import com.dmitry.yume.data.response.AuthResponse
 import com.dmitry.yume.data.response.toDomain
+import com.dmitry.yume.data.toAppError
+import com.dmitry.yume.domain.models.AppError
 import com.dmitry.yume.domain.models.SessionState
 import com.dmitry.yume.domain.repository.AuthErrorReason
 import com.dmitry.yume.domain.repository.AuthRepository
@@ -23,6 +26,7 @@ import com.dmitry.yume.domain.repository.SessionRefreshResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import retrofit2.HttpException
@@ -38,32 +42,30 @@ class AuthRepositoryImpl @Inject constructor(
     private val sessionManager: AuthSessionManager
 ) : AuthRepository {
 
-    override val sessionState: Flow<SessionState> =
+    override val sessionState: StateFlow<SessionState> =
         sessionManager.sessionState
 
     override suspend fun refreshCurrentUser(): SessionRefreshResult {
         val session = sessionManager.currentSession()
-            ?: return SessionRefreshResult.Error("Сессия истекла")
+            ?: return SessionRefreshResult.SessionChanged
 
         try {
             val user = authApi.getMe().toDomain()
-            sessionManager.setAuthenticatedIfCurrent(session.generation, user)
-            return SessionRefreshResult.Success
-        } catch (e: HttpException) {
-            if (e.code() == 404) {
-                sessionManager.invalidateIfCurrent(session.generation)
-                return SessionRefreshResult.Error("Сессия истекла")
-            } else if (e.code() == 401 && sessionManager.currentSession() == null) {
-                return SessionRefreshResult.Error("Сессия истекла")
-            } else {
-                return SessionRefreshResult.Error("Не удалось обновить профиль")
+            val updated = sessionManager.setAuthenticatedIfCurrent(
+                session.generation,
+                user
+            )
+
+            if (!updated){
+                return SessionRefreshResult.SessionChanged
             }
-        } catch (e: IOException) {
-            return SessionRefreshResult.Error("Нет подключения к интернету")
+
+            return SessionRefreshResult.Success(user)
         } catch (e: CancellationException) {
             throw e
-        } catch (_: Exception) {
-            return SessionRefreshResult.Error("Не удалось обработать ответ сервера")
+        } catch (e: Exception) {
+            Log.e("AuthRepository", "refreshCurrentUser failed: unexpected", e)
+            return SessionRefreshResult.Error(e.toAppError())
         }
     }
 
@@ -213,6 +215,7 @@ class AuthRepositoryImpl @Inject constructor(
             val user = withNetworkRetry { authApi.getMe() }.toDomain()
             sessionManager.setAuthenticatedIfCurrent(session.generation, user)
         } catch (e: HttpException) {
+            Log.e("AuthRepository", "validateSession failed (HTTP ${e.code()})", e)
             if (e.code() == 404) {
                 sessionManager.invalidateIfCurrent(session.generation)
             } else if (e.code() == 401 && sessionManager.currentSession() == null) {
@@ -220,11 +223,13 @@ class AuthRepositoryImpl @Inject constructor(
             } else {
                 sessionManager.setUnavailableIfCurrent(session.generation)
             }
-        } catch (_: IOException) {
+        } catch (e: IOException) {
+            Log.e("AuthRepository", "validateSession failed: network", e)
             sessionManager.setUnavailableIfCurrent(session.generation)
         } catch (e: CancellationException) {
             throw e
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.e("AuthRepository", "validateSession failed: unexpected", e)
             sessionManager.setUnavailableIfCurrent(session.generation)
         }
     }
@@ -271,6 +276,7 @@ class AuthRepositoryImpl @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: HttpException) {
+            Log.e("AuthRepository", "Auth call failed (HTTP ${e.code()})", e)
             val reason = when(e.code()) {
                 400, 422 -> validationReason
                 401 -> AuthErrorReason.InvalidCredentials
@@ -280,8 +286,10 @@ class AuthRepositoryImpl @Inject constructor(
             }
             AuthResult.Error(message = mapMessage(reason, e), reason = reason)
         } catch (e: IOException) {
+            Log.e("AuthRepository", "Auth call failed: network", e)
             AuthResult.Error("Нет подключения к интернету", AuthErrorReason.Network)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.e("AuthRepository", "Auth call failed: unexpected", e)
             AuthResult.Error("Не удалось обработать ответ сервера", AuthErrorReason.Unknown)
         }
 
@@ -300,10 +308,12 @@ class AuthRepositoryImpl @Inject constructor(
                 ?.let { JSONObject(it).optString("detail").ifBlank { null } }
         } catch (_: Exception) { null }
 
-    private fun Exception.operationMessage(fallback: String): String =
-        when (this) {
+    private fun Exception.operationMessage(fallback: String): String {
+        Log.e("AuthRepository", fallback, this)
+        return when (this) {
             is HttpException -> "$fallback (HTTP ${code()})"
             is IOException -> "Нет подключения к интернету"
             else -> message?.takeIf { it.isNotBlank() } ?: fallback
         }
+    }
 }

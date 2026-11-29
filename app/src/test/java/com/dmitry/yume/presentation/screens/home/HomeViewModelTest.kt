@@ -4,13 +4,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import com.dmitry.yume.domain.models.*
 import com.dmitry.yume.domain.repository.*
-import com.dmitry.yume.domain.usecase.GetHomeUseCase
-import com.dmitry.yume.domain.usecase.GetProgressUseCase
-import com.dmitry.yume.domain.usecase.ClearAllProgressUseCase
-import com.dmitry.yume.domain.usecase.ClearProgressUseCase
-import com.dmitry.yume.domain.usecase.PutStatusUseCase
-import com.dmitry.yume.domain.usecase.PutFavoriteUseCase
-import com.dmitry.yume.domain.usecase.ObserveLibraryUpdatesUseCase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -237,11 +230,7 @@ class HomeViewModelTest {
         assertFalse(vm.progressActionState.value.isBusy)
     }
 
-    private fun viewModel() = HomeViewModel(
-        GetProgressUseCase(repository), GetHomeUseCase(repository),
-        PutStatusUseCase(repository), PutFavoriteUseCase(repository), ObserveLibraryUpdatesUseCase(repository),
-        ClearProgressUseCase(repository), ClearAllProgressUseCase(repository)
-    ).also(models::add)
+    private fun viewModel() = HomeViewModel(repository, repository).also(models::add)
 
     private inner class FakeRepository : MetaRepository, MeRepository {
         var homeCalls = 0

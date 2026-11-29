@@ -44,119 +44,20 @@ fun EditProfileScreen(
     viewModel: EditProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val user by viewModel.user.collectAsStateWithLifecycle()
-    val snackbar = remember { SnackbarHostState() }
-    var selectedImage by remember { mutableStateOf<Uri?>(null) }
 
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        uri ?: return@rememberLauncherForActivityResult
-        selectedImage = uri
-    }
+    when (state) {
+        EditProfileViewState.Closed ->
+            onBackClick()
 
-    LaunchedEffect(state.error) {
-        state.error?.let {
-            snackbar.showSnackbar(it)
-            viewModel.dismissError()
-        }
-    }
-    LaunchedEffect(state.saved) {
-        if (state.saved) onBackClick()
-    }
-
-    Scaffold(
-        topBar = { ProfileTopBar("Редактирование профиля", onBackClick) },
-        snackbarHost = { SnackbarHost(snackbar) },
-        containerColor = MaterialTheme.colorScheme.background,
-    ) { padding ->
-        if (user == null) {
-            Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-                EditProfilePlaceholder()
-            }
-            return@Scaffold
-        }
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Avatar(user?.avatarUrl)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(
-                    onClick = { picker.launch("image/*") },
-                    enabled = !state.isAvatarSaving,
-                ) { Text("Выбрать фото") }
-                TextButton(
-                    onClick = viewModel::removeAvatar,
-                    enabled = !state.isAvatarSaving,
-                ) { Text("Удалить", color = YumeTheme.colors.danger) }
-            }
-            if (state.isAvatarSaving) CircularProgressIndicator()
-
-            Text(
-                text = "Имя профиля"
-            )
-
-            YumeTextField(
-                value = state.displayName,
-                onValueChange = viewModel::onDisplayNameChange,
-                placeholder = "Отображаемое имя",
-                leadingIcon = R.drawable.user_24,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            YumeTextField(
-                value = state.username,
-                onValueChange = viewModel::onUsernameChange,
-                placeholder = "Логин",
-                leadingIcon = R.drawable.user_24,
-                modifier = Modifier.fillMaxWidth(),
-                isError = state.usernameCheck == UsernameCheck.Taken,
-                errorText = if (state.usernameCheck == UsernameCheck.Taken) "Логин уже занят" else null,
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = when (state.usernameCheck) {
-                        UsernameCheck.Checking -> "Проверяем логин…"
-                        UsernameCheck.Available -> "Логин доступен"
-                        UsernameCheck.Taken -> "Логин занят"
-                        UsernameCheck.Idle -> "Латиница, цифры и подчёркивание"
-                    },
-                    style = YumeType.xs,
-                    color = if (state.usernameCheck == UsernameCheck.Available)
-                        YumeTheme.colors.success else YumeTheme.colors.textMuted,
-                )
-                TextButton(onClick = viewModel::suggestUsername) { Text("Предложить") }
-            }
-
-            BaseButton(
-                onClick = viewModel::save,
-                modifier = Modifier.fillMaxWidth(),
-                text = if (state.isSaving) "Сохраняем…" else "Сохранить",
-                disabled = state.isSaving || state.usernameCheck == UsernameCheck.Checking,
+        is EditProfileViewState.Editing -> {
+            EditProfileContent(
+                onBackClick = onBackClick,
+                form = (state as EditProfileViewState.Editing).form,
+                onDisplayNameChange = viewModel::onDisplayNameChange,
+                onUsernameChange = viewModel::onUsernameChange,
+                suggestUsername = viewModel::suggestUsername,
+                save = viewModel::save
             )
         }
-    }
-
-    selectedImage?.let { uri ->
-        AvatarCropDialog(
-            uri = uri,
-            onDismiss = { selectedImage = null },
-            onCropped = { bytes ->
-                selectedImage = null
-                viewModel.uploadAvatar(bytes, "image/jpeg")
-            },
-            onError = { message ->
-                selectedImage = null
-                viewModel.reportError(message)
-            },
-        )
     }
 }

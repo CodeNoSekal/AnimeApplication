@@ -1,5 +1,6 @@
 package com.dmitry.yume.data.repository
 
+import android.util.Log
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.dmitry.yume.data.response.AnimeResponse
@@ -28,12 +29,15 @@ class AnimePagingSource (
                 nextKey = if (currentPage >= response.meta.totalPages) null else currentPage + 1
             )
         } catch (e: IOException) {
+            Log.e("AnimePagingSource", "Page load failed: network", e)
             LoadResult.Error(e)
         } catch (e: HttpException) {
+            Log.e("AnimePagingSource", "Page load failed (HTTP ${e.code()})", e)
             LoadResult.Error(e)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            Log.e("AnimePagingSource", "Page load failed: unexpected", e)
             LoadResult.Error(e)
         }
     }

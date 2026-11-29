@@ -14,9 +14,6 @@ import com.dmitry.yume.domain.models.Progress
 import com.dmitry.yume.domain.models.SearchOptions
 import com.dmitry.yume.domain.models.Status as LibraryStatus
 import com.dmitry.yume.domain.repository.*
-import com.dmitry.yume.domain.usecase.GetAnimeCatalogUseCase
-import com.dmitry.yume.domain.usecase.GetMetaUseCase
-import com.dmitry.yume.domain.usecase.ObserveLibraryUpdatesUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -167,12 +164,12 @@ class CatalogViewModelTest {
         repository: FakeAnimeRepository,
         library: FakeMeRepository = FakeMeRepository()
     ) = CatalogViewModel(
-        GetAnimeCatalogUseCase(repository),
-        GetMetaUseCase(object : MetaRepository {
+        repository,
+        object : MetaRepository {
             override suspend fun getHome(): HomeResult = error("not used")
             override suspend fun getGenres(): GenresResult = GenresResult.Error(AppError.Unknown)
-        }),
-        ObserveLibraryUpdatesUseCase(library)
+        },
+        library
     ).also(viewModels::add)
 
     private class FakeAnimeRepository : AnimeRepository {

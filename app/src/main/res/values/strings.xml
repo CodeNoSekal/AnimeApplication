@@ -37,5 +37,23 @@
         <item quantity="many">Осталось %d минут</item>
         <item quantity="other">Осталось %d минуты</item>
     </plurals>
+
+    <plurals name="total_titles">
+        <item quantity="one">тайтл в списках</item>
+        <item quantity="few">тайтла в списках</item>
+        <item quantity="many">тайтлов в списках</item>
+        <item quantity="other">тайтлов в списках</item>
+    </plurals>
+
+    <plurals name="total_watched">
+        <item quantity="one">час</item>
+        <item quantity="few">часа</item>
+        <item quantity="many">часов</item>
+        <item quantity="other">часов</item>
+    </plurals>
+
+
+    <string name="password_changed">Пароль успешно изменён</string>
+    <string name="email_changed">Почта успешно изменена</string>
 </resources>
 

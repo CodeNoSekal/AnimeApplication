@@ -4,14 +4,15 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
+import com.dmitry.yume.R
 import com.dmitry.yume.presentation.navigation.Destinations
 import com.dmitry.yume.presentation.screens.profile.main.ProfileScreen
 import com.dmitry.yume.presentation.screens.profile.edit.EditProfileScreen
 import com.dmitry.yume.presentation.screens.profile.settings.ProfileSettingsScreen
-import com.dmitry.yume.presentation.screens.profile.settings.ChangeEmailScreen
-import com.dmitry.yume.presentation.screens.profile.settings.ChangePasswordScreen
+import com.dmitry.yume.presentation.screens.profile.settings.email.ChangeEmailScreen
+import com.dmitry.yume.presentation.screens.profile.settings.password.ChangePasswordScreen
 
-fun NavGraphBuilder.profileGraph(navController: NavController) {
+fun NavGraphBuilder.profileGraph(navController: NavController, showMessage: (Int) -> Unit) {
     navigation(route = Destinations.PROFILE_GRAPH, startDestination = Destinations.PROFILE) {
         composable(route = Destinations.PROFILE) {
             ProfileScreen(
@@ -52,13 +53,20 @@ fun NavGraphBuilder.profileGraph(navController: NavController) {
                 onBackClick = navController::popBackStack,
                 onVerificationRequired = {
                     navController.navigate(Destinations.VERIFICATION_GRAPH) {
+                        popUpTo(Destinations.CHANGE_EMAIL) { inclusive = true }
                         launchSingleTop = true
                     }
                 },
             )
         }
         composable(Destinations.CHANGE_PASSWORD) {
-            ChangePasswordScreen(onBackClick = navController::popBackStack)
+            ChangePasswordScreen(
+                onBackClick = navController::popBackStack,
+                onPasswordChanged = {
+                    showMessage(R.string.password_changed)
+                    navController.popBackStack()
+                }
+            )
         }
     }
 }

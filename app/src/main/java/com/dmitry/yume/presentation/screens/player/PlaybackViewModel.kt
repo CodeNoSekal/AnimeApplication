@@ -11,14 +11,12 @@ import com.dmitry.yume.domain.models.AppError
 import com.dmitry.yume.domain.models.PlaybackSelection
 import com.dmitry.yume.domain.models.Provider
 import com.dmitry.yume.domain.models.VideoQuality
+import com.dmitry.yume.domain.repository.AnimeRepository
 import com.dmitry.yume.domain.repository.CurrentProgressResult
+import com.dmitry.yume.domain.repository.MeRepository
 import com.dmitry.yume.domain.repository.PlaybackCatalogResult
+import com.dmitry.yume.domain.repository.PlaybackRepository
 import com.dmitry.yume.domain.repository.ResolvedPlaybackResult
-import com.dmitry.yume.domain.usecase.GetPlaybackCatalogUseCase
-import com.dmitry.yume.domain.usecase.GetAnimeByIdUseCase
-import com.dmitry.yume.domain.usecase.ResolvePlaybackUseCase
-import com.dmitry.yume.domain.usecase.GetProgressByIdUseCase
-import com.dmitry.yume.domain.usecase.PutProgressUseCase
 import com.dmitry.yume.presentation.navigation.PlaybackDestination
 import com.dmitry.yume.domain.repository.AnimeDetailResult
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -33,11 +31,9 @@ import javax.inject.Inject
 
 @HiltViewModel
 class PlaybackViewModel @Inject constructor(
-    private val getPlaybackCatalog: GetPlaybackCatalogUseCase,
-    private val getAnimeById: GetAnimeByIdUseCase,
-    private val getProgressById: GetProgressByIdUseCase,
-    private val resolvePlayback: ResolvePlaybackUseCase,
-    putProgress: PutProgressUseCase,
+    private val playbackRepository: PlaybackRepository,
+    private val animeRepository: AnimeRepository,
+    private val meRepository: MeRepository,
     @ApplicationScope applicationScope: CoroutineScope,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
@@ -47,7 +43,7 @@ class PlaybackViewModel @Inject constructor(
     private val _catalogState = MutableStateFlow<PlaybackCatalogState>(PlaybackCatalogState.Loading)
     private val _playbackState = MutableStateFlow(PlaybackViewState())
     private val _animeDetails = MutableStateFlow<AnimeDetailed?>(null)
-    private val progressSaveQueue = ProgressSaveQueue(applicationScope, putProgress::invoke)
+    private val progressSaveQueue = ProgressSaveQueue(applicationScope, meRepository::putProgress)
     private var loadJob: Job? = null
     private var resolveJob: Job? = null
 
@@ -63,7 +59,7 @@ class PlaybackViewModel @Inject constructor(
 
     private fun loadAnimeDetails() {
         viewModelScope.launch {
-            _animeDetails.value = when (val result = getAnimeById(currentAnimeId)) {
+            _animeDetails.value = when (val result = animeRepository.getAnimeById(currentAnimeId)) {
                 is AnimeDetailResult.Success -> result.anime
                 is AnimeDetailResult.Error -> null
             }
@@ -76,9 +72,9 @@ class PlaybackViewModel @Inject constructor(
         loadJob = viewModelScope.launch {
             _catalogState.value = PlaybackCatalogState.Loading
             _playbackState.value = _playbackState.value.copy(stage = PlaybackStage.Selecting)
-            when(val playbackCatalogResult = getPlaybackCatalog(currentAnimeId)){
+            when(val playbackCatalogResult = playbackRepository.getPlaybackCatalog(currentAnimeId)){
                 is PlaybackCatalogResult.Success -> {
-                    val playbackPreference = when(val progressResult = getProgressById(currentAnimeId)){
+                    val playbackPreference = when(val progressResult = meRepository.getProgressById(currentAnimeId)){
                         is CurrentProgressResult.Success -> {
                             progressResult.progress.toPlaybackPreference()
                         }
@@ -115,7 +111,7 @@ class PlaybackViewModel @Inject constructor(
                 it.copy(stage = PlaybackStage.ResolvingStream)
             }
 
-            when(val result = resolvePlayback(selection)){
+            when(val result = playbackRepository.resolvePlayback(selection)){
                 is ResolvedPlaybackResult.Success -> {
                     val playback = result.resolvedPlayback
 

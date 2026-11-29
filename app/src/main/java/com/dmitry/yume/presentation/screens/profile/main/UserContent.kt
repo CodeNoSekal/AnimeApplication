@@ -3,10 +3,7 @@ package com.dmitry.yume.presentation.screens.profile.main
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,47 +13,44 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.dmitry.yume.domain.models.Profile
+import com.dmitry.yume.domain.models.User
 import com.dmitry.yume.presentation.preview.PreviewImages
 import com.dmitry.yume.presentation.screens.profile.ProfilePreviewData
 import com.dmitry.yume.presentation.screens.profile.components.Avatar
 import com.dmitry.yume.presentation.screens.profile.main.components.DisplayName
-import com.dmitry.yume.presentation.screens.profile.main.components.ProBadge
+import com.dmitry.yume.presentation.screens.profile.main.components.PlusBadge
 import com.dmitry.yume.presentation.ui.theme.YumeTheme
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
 @Composable
 fun UserContent(
-    profile: Profile
+    user: User
 ){
     Column(
         modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 32.dp)
+            .fillMaxWidth()
+            .padding(top = 80.dp)
         ,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Spacer(Modifier.height(20.dp))
-
-        Avatar(avatarUrl = profile.user.avatar)
+        Avatar(avatarUrl = user.avatarUrl)
 
         Column(
             modifier = Modifier
                 .fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(3.dp)
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            DisplayName(profile.user.displayName)
+            DisplayName(user.displayName)
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = profile.user.username,
-                    style = YumeType.xs.copy(
+                    text = user.username,
+                    style = YumeType.sm.copy(
                         fontWeight = FontWeight.Bold
                     ),
                     color = colors.textMuted,
@@ -64,8 +58,8 @@ fun UserContent(
                     overflow = TextOverflow.Ellipsis,
                 )
 
-                if (profile.user.isPremium)
-                    ProBadge()
+                if (user.isPremium)
+                    PlusBadge()
             }
         }
     }
@@ -77,7 +71,7 @@ private fun UserContentPreview() {
     YumeTheme {
         PreviewImages {
             UserContent(
-                profile = ProfilePreviewData.profile
+                user = ProfilePreviewData.user
             )
         }
     }

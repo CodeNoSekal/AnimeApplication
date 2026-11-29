@@ -9,7 +9,7 @@ import com.dmitry.yume.data.response.AnimeResponse
 import com.dmitry.yume.data.response.EpisodeProgressResponse
 import com.dmitry.yume.data.response.ProgressItemResponse
 import com.dmitry.yume.data.response.ProgressResponse
-import com.dmitry.yume.data.response.ProfileResponse
+import com.dmitry.yume.data.response.UserStatsResponse
 import com.dmitry.yume.data.response.StatusResponse
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -19,8 +19,8 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface MeApi {
-    @GET("me/profile")
-    suspend fun getProfile(): ProfileResponse
+    @GET("me/stats")
+    suspend fun getStats(): UserStatsResponse
 
     @PUT("me/progress")
     suspend fun putProgress(

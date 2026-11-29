@@ -150,12 +150,9 @@ class DetailViewModelTest {
     }
 
     private fun viewModel() = DetailViewModel(
-        getAnimeById = GetAnimeByIdUseCase(FakeAnimeRepository()),
-        getStatusById = GetStatusByIdUseCase(repository),
-        putStatus = PutStatusUseCase(repository),
-        putFavorite = PutFavoriteUseCase(repository),
+        animeRepository = FakeAnimeRepository(),
+        meRepository = repository,
         putScore = PutScoreUseCase(repository),
-        observeLibraryUpdates = ObserveLibraryUpdatesUseCase(repository),
         savedStateHandle = SavedStateHandle(mapOf(Details.ANIME_ID to 1))
     ).also(models::add)
 
