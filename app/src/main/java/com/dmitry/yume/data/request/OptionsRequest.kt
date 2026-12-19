@@ -1,6 +1,7 @@
 package com.dmitry.yume.data.request
 
 import com.dmitry.yume.domain.models.SearchOptions
+import com.dmitry.yume.domain.models.WatchStatus
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 import kotlin.Int
@@ -28,10 +29,10 @@ data class OptionsRequest(
     val minRating: Double?,
     @param:Json(name = "max_rating")
     val maxRating: Double?,
-    @param:Json(name = "my_statuses")
-    val myStatuses: List<String>?,
-    @param:Json(name = "exclude_my_statuses")
-    val excludeMyStatuses: List<String>?,
+    @param:Json(name = "watch_statuses")
+    val watchStatuses: List<String>?,
+    @param:Json(name = "exclude_watch_statuses")
+    val excludeWatchStatuses: List<String>?,
     @param:Json(name = "sort")
     val sort: String = "rating",
     @param:Json(name = "order")
@@ -50,8 +51,8 @@ data class OptionsRequest(
                 excludeKinds = options.excludeKinds.takeIf { it.isNotEmpty() },
                 minRating = options.minRating,
                 maxRating = options.maxRating,
-                myStatuses = options.myStatuses.takeIf { it.isNotEmpty() },
-                excludeMyStatuses = options.excludeMyStatuses.takeIf { it.isNotEmpty() },
+                watchStatuses = options.watchStatuses.map { it.raw }.takeIf { it.isNotEmpty() },
+                excludeWatchStatuses = options.excludeWatchStatuses.map { it.raw }.takeIf { it.isNotEmpty() },
                 sort = options.sort,
                 order = options.order,
             )

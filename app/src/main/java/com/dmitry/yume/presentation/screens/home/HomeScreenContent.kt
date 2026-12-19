@@ -1,5 +1,8 @@
 package com.dmitry.yume.presentation.screens.home
 
+import android.widget.Toast
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -12,9 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.dmitry.yume.domain.models.AppError
 import com.dmitry.yume.presentation.preview.PreviewData
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.ErrorScreen
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -30,6 +32,13 @@ internal fun HomeScreenContent(
     onProgressErrorDismiss: () -> Unit = {},
     onRetry: () -> Unit
 ) {
+    val context = LocalContext.current
+    LaunchedEffect(progressActionState.error) {
+        if (progressActionState.error != null) {
+            Toast.makeText(context, "Не удалось удалить историю просмотра", Toast.LENGTH_SHORT).show()
+            onProgressErrorDismiss()
+        }
+    }
     AnimatedContent(
         targetState = homeData,
         contentKey = { it::class },
@@ -84,23 +93,21 @@ internal fun HomeScreenContent(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Главная", locale = "ru", widthDp = 360, heightDp = 800)
 @Composable
 private fun HomeScreenContentPreview() {
-    YumeTheme {
-        PreviewImages {
-            HomeScreenContent(
-                onItemClick = {},
-                onSearchClick = { },
-                onPlayClick = { },
-                homeData = HomeViewState.Success(PreviewData.homeData),
-                progressData = ProgressViewState.Success(PreviewData.progress),
-                progressActionState = ProgressActionState(),
-                onRemoveProgress = {},
-                onClearAllProgress = {},
-                onProgressErrorDismiss = {},
-                onRetry = {}
-            )
-        }
+    YumePreview {
+        HomeScreenContent(
+            onItemClick = {},
+            onSearchClick = { },
+            onPlayClick = { },
+            homeData = HomeViewState.Success(PreviewData.homeData),
+            progressData = ProgressViewState.Success(PreviewData.progress),
+            progressActionState = ProgressActionState(),
+            onRemoveProgress = {},
+            onClearAllProgress = {},
+            onProgressErrorDismiss = {},
+            onRetry = {}
+        )
     }
 }

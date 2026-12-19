@@ -13,11 +13,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.domain.models.PlaybackEpisode
 import com.dmitry.yume.presentation.screens.player.PlaybackViewState
+import com.dmitry.yume.presentation.screens.player.isPlayable
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
@@ -28,6 +30,7 @@ fun EpisodeItemCard(
     onEpisodeSelected: (Int) -> Unit
 ) {
 
+    val playable = item.isPlayable
     val cardColor =
         if (item.number == playbackState.selectedEpisodeNumber)
             colors.accent.copy(alpha = 0.3f)
@@ -38,9 +41,10 @@ fun EpisodeItemCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .clickable {
-                if (item.number != playbackState.selectedEpisodeNumber)
-                    onEpisodeSelected(item.number) }
+            .alpha(if (playable) 1f else 0.45f)
+            .clickable(enabled = playable && item.number != playbackState.selectedEpisodeNumber) {
+                onEpisodeSelected(item.number)
+            }
             .background( color = cardColor)
             .padding(vertical = 5.dp, horizontal = 7.dp),
         verticalAlignment = Alignment.CenterVertically,

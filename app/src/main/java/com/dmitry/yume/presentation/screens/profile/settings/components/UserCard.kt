@@ -22,12 +22,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.dmitry.yume.domain.models.User
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.profile.ProfilePreviewData
 import com.dmitry.yume.presentation.screens.profile.components.ProfileTopBar
 import com.dmitry.yume.presentation.screens.profile.main.components.PlusBadge
 import com.dmitry.yume.presentation.screens.profile.settings.ProfileSettingsContent
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
@@ -78,14 +77,12 @@ fun UserCard(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Профиль", locale = "ru", widthDp = 360)
 @Composable
-private fun ProfileSettingsScreenPreview() {
-    YumeTheme {
-        PreviewImages {
-            UserCard(
-                user = ProfilePreviewData.user,
-            )
-        }
+private fun UserCardPreview() {
+    YumePreview {
+        UserCard(
+            user = ProfilePreviewData.user,
+        )
     }
 }

@@ -1,5 +1,6 @@
 package com.dmitry.yume.presentation.screens.detail
 
+import com.dmitry.yume.domain.models.WatchStatus
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
@@ -23,7 +24,7 @@ class DetailScreenTest {
         relations = emptyList(), kind = "tv", releaseStatus = "anons", ratingSource = "shikimori",
         episodesTotal = 12, episodesAvailable = 0, airedOn = "2027-10-01", airedOnPrecision = "month"
     )
-    private val personal = mutableStateOf<StatusViewState>(StatusViewState.Success(Status(1, "в планах", true, null, null)))
+    private val personal = mutableStateOf<StatusViewState>(StatusViewState.Success(Status(1, WatchStatus.Planned, true, null, null)))
     private val editor = mutableStateOf(ScoreEditorState())
     private val action = mutableStateOf(DetailActionState())
     private val saved = mutableListOf<Int?>()
@@ -106,7 +107,7 @@ class DetailScreenTest {
         compose.runOnIdle {
             assertEquals(listOf(9, null), saved)
             val status = (personal.value as StatusViewState.Success).status
-            assertEquals("в планах", status.status)
+            assertEquals(WatchStatus.Planned, status.watchStatus)
             assertTrue(status.favorite)
         }
     }
@@ -144,7 +145,7 @@ class DetailScreenTest {
         showScreen()
         compose.onNodeWithText("Связанное").assertDoesNotExist()
         val related = (1..6).map {
-            Anime(it, "Тайтл $it", null, null, 2027, 8.0, favorite = false, kind = "tv")
+            Anime(it, "Тайтл $it", null, null, 2027, 8.0, favorite = false, kind = "tv", episodes = 12, episodesAvailable = 12, genres = emptyList())
         }
         compose.runOnIdle { displayedAnime.value = anime.copy(relations = listOf(related.last())) }
         compose.onNodeWithText("Связанное").assertDoesNotExist()

@@ -3,19 +3,6 @@ package com.dmitry.yume.presentation.screens.profile.edit
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,19 +11,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.dmitry.yume.R
-import com.dmitry.yume.presentation.components.BaseButton
-import com.dmitry.yume.presentation.screens.auth.components.YumeTextField
-import com.dmitry.yume.presentation.screens.profile.components.Avatar
 import com.dmitry.yume.presentation.screens.profile.components.AvatarCropDialog
-import com.dmitry.yume.presentation.screens.profile.components.ProfileTopBar
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
-import com.dmitry.yume.presentation.ui.theme.YumeType
 
 @Composable
 fun EditProfileScreen(
@@ -47,10 +24,32 @@ fun EditProfileScreen(
 
     when (state) {
         EditProfileViewState.Closed ->
-            onBackClick()
+            LaunchedEffect(Unit) { onBackClick() }
 
         is EditProfileViewState.Editing -> {
+            var uri by remember { mutableStateOf<Uri?>(null) }
+            var confirm by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+            val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri = it }
+            uri?.let {
+                AvatarCropDialog(
+                    uri = it, onDismiss = { uri = null },
+                    onCropped = { bytes -> uri = null; viewModel.uploadAvatar(bytes) },
+                    onError = { error -> uri = null; viewModel.reportError(error) }
+                )
+            }
+            if (confirm) {
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { confirm = false },
+                    title = { Text("Удалить фото профиля?") },
+                    confirmButton = {
+                        TextButton(onClick = { confirm = false; viewModel.removeAvatar() }) { Text("Удалить") }
+                    },
+                    dismissButton = { TextButton(onClick = { confirm = false }) { Text("Отмена") } }
+                )
+            }
             EditProfileContent(
+                onChangePhoto = { picker.launch("image/*") },
+                onDeletePhoto = { confirm = true },
                 onBackClick = onBackClick,
                 form = (state as EditProfileViewState.Editing).form,
                 onDisplayNameChange = viewModel::onDisplayNameChange,

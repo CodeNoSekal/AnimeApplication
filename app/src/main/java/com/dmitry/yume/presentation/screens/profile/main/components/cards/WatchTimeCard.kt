@@ -22,9 +22,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.R
 import com.dmitry.yume.domain.models.ProfileWatch
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.profile.ProfilePreviewData
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
@@ -67,12 +66,12 @@ fun WatchTimeCard(
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ){
             Row {
-                for (digit in data.watchedHours.toString()) {
+                for (digit in data.watchedHours.coerceAtLeast(0).toString()) {
                     Icon(
                         painter = painterResource(digitIcons[digit.digitToInt()]),
                         contentDescription = null,
                         modifier = Modifier
-                            .height(80.dp),
+                            .height(if (data.watchedHours >= 1000) 58.dp else 80.dp),
                         tint = colors.textPrimary
                     )
                 }
@@ -92,7 +91,8 @@ fun WatchTimeCard(
         }
 
         Text(
-            text = "последний просмотр ${data.lastWatchedText}",
+            text = if (data.lastWatchedText.isBlank() || data.lastWatchedText == "ещё не смотрели")
+                "Вы ещё ничего не смотрели" else "Последний просмотр — ${data.lastWatchedText}",
             style = YumeType.body.copy(
                 fontWeight = FontWeight.Bold
             ),
@@ -101,14 +101,12 @@ fun WatchTimeCard(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Профиль", locale = "ru", widthDp = 360)
 @Composable
 private fun WatchTimeCardPreview() {
-    YumeTheme {
-        PreviewImages {
-            WatchTimeCard(
-                data = ProfilePreviewData.userStats.watch
-            )
-        }
+    YumePreview {
+        WatchTimeCard(
+            data = ProfilePreviewData.userStats.watch
+        )
     }
 }

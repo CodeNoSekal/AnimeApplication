@@ -23,7 +23,7 @@ fun <T> CheckboxPart(
     title: String,
     items: List<T>,
     checkbox: @Composable (T) -> Unit,
-    labelOf: (T) -> String,
+    labelOf: @Composable (T) -> String,
     onItemClick: (T) -> Unit,
     columns: Int,
 ){

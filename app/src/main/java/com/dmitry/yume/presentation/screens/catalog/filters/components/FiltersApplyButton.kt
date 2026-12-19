@@ -14,7 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
 @Composable
@@ -44,10 +44,10 @@ fun FiltersApplyButton(
 }
 
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Каталог", locale = "ru", widthDp = 360)
 @Composable
 private fun FiltersApplyButtonPreview() {
-    YumeTheme {
+    YumePreview {
         FiltersApplyButton({})
     }
 }

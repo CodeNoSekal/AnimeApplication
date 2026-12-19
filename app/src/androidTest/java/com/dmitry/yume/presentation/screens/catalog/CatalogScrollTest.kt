@@ -34,7 +34,7 @@ class CatalogScrollTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val idle = LoadState.NotLoading(false)
     private val rows = (0 until 300).map {
-        Anime(it, "Anime $it", null, null, 2026, null, "released", false)
+        Anime(it, "Anime $it", null, null, 2026, null, "released", false, kind = "tv", episodes = 12, episodesAvailable = 12, genres = emptyList())
     }
 
     @After fun tearDown() { scope.cancel() }

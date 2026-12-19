@@ -14,12 +14,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.domain.models.User
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.profile.ProfilePreviewData
 import com.dmitry.yume.presentation.screens.profile.components.Avatar
 import com.dmitry.yume.presentation.screens.profile.main.components.DisplayName
 import com.dmitry.yume.presentation.screens.profile.main.components.PlusBadge
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
@@ -65,14 +64,12 @@ fun UserContent(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Профиль", locale = "ru", widthDp = 360)
 @Composable
 private fun UserContentPreview() {
-    YumeTheme {
-        PreviewImages {
-            UserContent(
-                user = ProfilePreviewData.user
-            )
-        }
+    YumePreview {
+        UserContent(
+            user = ProfilePreviewData.user
+        )
     }
 }

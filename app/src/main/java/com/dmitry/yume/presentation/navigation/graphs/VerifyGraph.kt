@@ -28,10 +28,7 @@ fun NavGraphBuilder.verifyGraph(navController: NavController, showMessage: (Int)
                             inclusive = false,
                         )
                     } else {
-                        navController.navigate(Destinations.HOME_GRAPH) {
-                            popUpTo(Destinations.AUTH_GRAPH) { inclusive = true }
-                            launchSingleTop = true
-                        }
+                        navController.popBackStack(Destinations.AUTH_GRAPH, inclusive = true)
                     }
                 }
             )

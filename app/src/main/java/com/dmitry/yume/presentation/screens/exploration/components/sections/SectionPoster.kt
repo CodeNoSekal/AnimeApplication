@@ -16,9 +16,10 @@ import coil3.compose.AsyncImage
 @Composable
 fun SectionPoster(
     modifier: Modifier = Modifier,
-    url: String,
+    url: String?,
     width: Dp,
 ) {
+    if (url.isNullOrBlank()) return
     AsyncImage(
         model = url,
         contentDescription = null,

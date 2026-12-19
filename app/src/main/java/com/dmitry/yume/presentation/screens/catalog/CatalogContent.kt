@@ -15,10 +15,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -34,10 +34,13 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.dmitry.yume.presentation.components.list.AnimeList
+import com.dmitry.yume.presentation.preview.YumePreview
+import com.dmitry.yume.presentation.preview.rememberPreviewAnime
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import kotlin.math.roundToInt
 
@@ -150,5 +153,19 @@ private fun CatalogSessionContent(
                 .background(MaterialTheme.colorScheme.background)
         )
 
+    }
+}
+
+@Preview(group = "Каталог", locale = "ru", widthDp = 360, heightDp = 800)
+@Composable
+private fun CatalogPreview() {
+    YumePreview {
+        CatalogContent(
+            catalog = CatalogSession(0, CatalogOptions(), rememberPreviewAnime()),
+            onItemClick = {},
+            onSearchClick = {},
+            onFiltersClick = {},
+            onSortSelected = {},
+        )
     }
 }

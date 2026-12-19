@@ -24,8 +24,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,8 +33,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dmitry.yume.R
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.auth.components.YumeTextField
 
 @Composable
@@ -56,6 +58,27 @@ fun AuthScreen(
         }
     }
 
+    AuthContent(
+        state = state,
+        onDisplayNameChange = viewModel::onDisplayNameChange,
+        onEmailChange = viewModel::onEmailChange,
+        onPasswordChange = viewModel::onPasswordChange,
+        togglePasswordVisibility = viewModel::togglePasswordVisibility,
+        submit = viewModel::submit,
+        toggleMode = viewModel::toggleMode,
+    )
+}
+
+@Composable
+private fun AuthContent(
+    state: AuthViewState,
+    onDisplayNameChange: (String) -> Unit,
+    onEmailChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    togglePasswordVisibility: () -> Unit,
+    submit: () -> Unit,
+    toggleMode: () -> Unit,
+) {
     val login = state.mode == AuthMode.Login
 
     Box(
@@ -105,7 +128,7 @@ fun AuthScreen(
 
             if (!login) {
                 YumeTextField(
-                    value = state.displayName, onValueChange = viewModel::onDisplayNameChange,
+                    value = state.displayName, onValueChange = onDisplayNameChange,
                     placeholder = "Имя", leadingIcon = R.drawable.user_24,
                     isError = state.displayNameError != null, errorText = state.displayNameError
                 )
@@ -113,26 +136,19 @@ fun AuthScreen(
             }
 
             YumeTextField(
-                value = state.email, onValueChange = viewModel::onEmailChange,
+                value = state.email, onValueChange = onEmailChange,
                 placeholder = "Эл. почта", leadingIcon = R.drawable.envelope_24,
                 keyboardType = KeyboardType.Email,
                 isError = state.emailError != null, errorText = state.emailError,
             )
             Spacer(Modifier.height(12.dp))
             YumeTextField(
-                value = state.password, onValueChange = viewModel::onPasswordChange,
+                value = state.password, onValueChange = onPasswordChange,
                 placeholder = "Пароль", leadingIcon = R.drawable.key_24,
                 isPassword = true, passwordVisible = state.showPassword,
-                onTogglePassword = viewModel::togglePasswordVisibility,
+                onTogglePassword = togglePasswordVisibility,
                 isError = state.passwordError != null, errorText = state.passwordError,
             )
-
-            if (login) {
-                Spacer(Modifier.height(12.dp))
-                Text("Забыли пароль?", color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.align(Alignment.End).clickable { /* TODO экран сброса */})
-            }
 
             state.formError?.let {
                 Spacer(Modifier.height(12.dp))
@@ -142,7 +158,7 @@ fun AuthScreen(
 
             Spacer(Modifier.height(20.dp))
             Button(
-                onClick = viewModel::submit,
+                onClick = submit,
                 enabled = state.submitEnabled,
                 modifier = Modifier.fillMaxWidth().height(54.dp),
                 shape = RoundedCornerShape(14.dp),
@@ -170,10 +186,42 @@ fun AuthScreen(
                     if (login) "Регистрация" else "Войти",
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.clickable { viewModel.toggleMode() }
+                    modifier = Modifier.clickable { toggleMode() }
                 )
             }
 
         }
+    }
+}
+
+@Preview(group = "Авторизация", locale = "ru", widthDp = 360, heightDp = 800)
+@Composable
+private fun AuthLoginPreview() {
+    YumePreview {
+        AuthContent(
+            state = AuthViewState(email = "mira@example.com"),
+            onDisplayNameChange = {},
+            onEmailChange = {},
+            onPasswordChange = {},
+            togglePasswordVisibility = {},
+            submit = {},
+            toggleMode = {},
+        )
+    }
+}
+
+@Preview(group = "Авторизация", locale = "ru", widthDp = 360, heightDp = 800)
+@Composable
+private fun AuthRegistrationPreview() {
+    YumePreview {
+        AuthContent(
+            state = AuthViewState(mode = AuthMode.Register, displayName = "Мира"),
+            onDisplayNameChange = {},
+            onEmailChange = {},
+            onPasswordChange = {},
+            togglePasswordVisibility = {},
+            submit = {},
+            toggleMode = {},
+        )
     }
 }

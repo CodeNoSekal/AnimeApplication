@@ -20,7 +20,7 @@ data class ProfileLibrary(
 )
 
 data class LibraryStatusItem(
-    val key: String,
+    val watchStatus: WatchStatus?,
     val title: String,
     val count: Int,
 )

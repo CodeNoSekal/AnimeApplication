@@ -24,7 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import kotlin.math.abs
 
@@ -69,10 +69,10 @@ fun pageCloseness(position: Float, page: Int): Float =
     (1f - abs(position - page)).coerceIn(0f, 1f)
 
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Главная", locale = "ru", widthDp = 360)
 @Composable
 private fun HeroPagerIndicatorPreview() {
-    YumeTheme {
+    YumePreview {
         HeroPagerIndicator(
             pageCount = 5,
             position = { 1.0f }

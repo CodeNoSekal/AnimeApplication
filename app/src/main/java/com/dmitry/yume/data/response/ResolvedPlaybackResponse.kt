@@ -48,7 +48,7 @@ fun ResolvedPlaybackResponse.toDomain(): ResolvedPlayback {
         animeId,
         episodeNumber,
         voiceoverId,
-        streams.map { it.toDomain() },
+        streams.filter { it.url.isNotBlank() }.map { it.toDomain() },
         segments?.toDomain()
     )
 }

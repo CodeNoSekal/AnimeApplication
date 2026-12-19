@@ -1,132 +1,71 @@
 package com.dmitry.yume.presentation.screens.profile.main
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.R
-import com.dmitry.yume.presentation.components.BaseButton
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.profile.components.Glowing
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
 @Composable
 fun GuestContent(
-
-){
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-    ){
+    onLoginClick: () -> Unit,
+    onRegistrationClick: () -> Unit,
+    lists: Boolean = false,
+) {
+    Box(Modifier.fillMaxSize()) {
         Glowing()
-
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp)
-                .padding(top = 80.dp, ),
-            verticalArrangement = Arrangement.SpaceBetween
+            modifier = Modifier.fillMaxSize().statusBarsPadding()
+                .verticalScroll(rememberScrollState()).padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.user_24),
-                    contentDescription = null,
-                    tint = colors.accent,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(colors.accent.copy(alpha = 0.1f))
-                        .border(1.dp, colors.accent.copy(alpha = 0.7f), RoundedCornerShape(20.dp))
-                        .padding(20.dp)
-
-                )
-
-                Text(
-                    text = "Ваш профиль \nв Yume",
-                    style = YumeType.h1.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                    ),
-                    color = colors.textPrimary
-                )
-
-                Text(
-                    text = "Войдите, чтобы ничего не потерялось - списки и прогресс сохраняются на всех устройствах.",
-                    style = YumeType.body,
-                    color = colors.textMuted
-                )
+            Icon(
+                painterResource(if (lists) R.drawable.heart_24 else R.drawable.user_24),
+                contentDescription = null, tint = colors.accentHover,
+                modifier = Modifier.background(colors.accentSoft, RoundedCornerShape(24.dp))
+                    .padding(22.dp).size(36.dp)
+            )
+            Spacer(Modifier.height(24.dp))
+            Text(if (lists) "Войдите, чтобы открыть списки" else "Ваш профиль в Yume",
+                style = YumeType.display, textAlign = TextAlign.Center, color = colors.textPrimary)
+            Spacer(Modifier.height(12.dp))
+            Text(
+                if (lists) "Добавляйте аниме в избранное и отмечайте, что смотрите сейчас и что хотите посмотреть позже."
+                else "Сохраняйте списки, ставьте оценки и продолжайте просмотр на любом устройстве.",
+                style = YumeType.body, color = colors.textSecondary, textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(32.dp))
+            Button(onClick = onLoginClick, shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)) {
+                Text("Войти", style = YumeType.bodyMedium)
             }
-
-            Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(colors.accent)
-                        .padding(14.dp)
-                ) {
-                    Text(
-                        text = "Создать аккаунт",
-                        color = colors.textPrimary,
-                        style = YumeType.body.copy(
-                            fontWeight = FontWeight.Bold
-                        )
-                    )
-                }
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .border(1.dp, colors.line, RoundedCornerShape(14.dp))
-                        .background(colors.surfaceCard)
-                        .padding(14.dp)
-
-                ) {
-                    Text(
-                        text = "У меня уже есть аккаунт",
-                        color = colors.textPrimary,
-                        style = YumeType.body.copy(
-                            fontWeight = FontWeight.Bold
-                        )
-                    )
-                }
+            Spacer(Modifier.height(10.dp))
+            OutlinedButton(onClick = onRegistrationClick, shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, colors.lineStrong),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)) {
+                Text("Создать аккаунт", style = YumeType.bodyMedium, color = colors.textPrimary)
             }
         }
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Профиль", locale = "ru", widthDp = 360, heightDp = 700)
 @Composable
-private fun ContentPreviewContent() {
-    YumeTheme {
-        PreviewImages {
-            GuestContent(
-            )
-        }
-    }
+private fun GuestProfilePreview() {
+    YumePreview { GuestContent({}, {}) }
 }

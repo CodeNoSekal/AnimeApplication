@@ -9,7 +9,7 @@ data class AnimeDetailed(
     val rating: Double?,
     val hasKodik: Boolean = false,
     val hasLibria: Boolean = false,
-    val status: String? = null,
+    val watchStatus: WatchStatus? = null,
     val favorite: Boolean = false,
     val score: Int? = null,
     val isAvailable: Boolean,

@@ -10,8 +10,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.domain.models.AnimeDetailed
+import com.dmitry.yume.presentation.preview.PreviewData
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.detail.detailEpisodeLabel
 import com.dmitry.yume.presentation.screens.detail.formatAnimeDate
 import com.dmitry.yume.presentation.screens.detail.formatNextEpisode
@@ -50,4 +53,12 @@ private fun InformationLine(label: String, value: String) {
         style = YumeType.sm,
         color = colors.textSecondary
     )
+}
+
+@Preview(group = "Тайтл", locale = "ru", widthDp = 360)
+@Composable
+private fun AnimeInformationPreview() {
+    YumePreview {
+        AnimeInformation(PreviewData.detail)
+    }
 }

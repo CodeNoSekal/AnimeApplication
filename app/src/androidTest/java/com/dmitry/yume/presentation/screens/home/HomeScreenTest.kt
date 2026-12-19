@@ -20,7 +20,7 @@ class HomeScreenTest {
     @get:Rule val compose = createComposeRule()
     private val homeData = HomeData(
         updated = "2026-10-20",
-        hero = listOf(Anime(1, "Home hero", null, null, 2026, null, favorite = false)),
+        hero = listOf(Anime(1, "Home hero", null, null, 2026, null, favorite = false, kind = "tv", episodes = 12, episodesAvailable = 12, genres = emptyList())),
         ranking = emptyList(),
     )
     private val progress = ProgressData((0 until 6).map {
@@ -98,13 +98,17 @@ class HomeScreenTest {
         override suspend fun getProgress(): ProgressResult = progressResponse()
         override suspend fun getGenres(): GenresResult = error("not used")
         override val libraryUpdates = MutableStateFlow(emptyMap<Int, Status>())
+
+        override suspend fun getStats(): UserStatsResult = error("not used")
+        override suspend fun clearProgress(id: Int): OperationResult = error("not used")
+        override suspend fun clearAllProgress(): OperationResult = error("not used")
         override suspend fun putProgress(progress: Progress): OperationResult = error("not used")
         override suspend fun getProgressById(id: Int): CurrentProgressResult = error("not used")
         override suspend fun getStatus(id: Int): StatusResult = error("not used")
-        override suspend fun putStatus(id: Int, status: String?): StatusResult = error("not used")
+        override suspend fun putStatus(id: Int, status: WatchStatus?): StatusResult = error("not used")
         override suspend fun putFavorite(id: Int, favorite: Boolean): StatusResult = error("not used")
         override suspend fun putScore(id: Int, score: Int?): StatusResult = error("not used")
-        override fun getAnimeListByStatus(status: String, q: String?): Flow<PagingData<Anime>> = error("not used")
+        override fun getAnimeListByStatus(status: WatchStatus, q: String?): Flow<PagingData<Anime>> = error("not used")
         override fun getAnimeListByFavorite(q: String?): Flow<PagingData<Anime>> = error("not used")
     }
 }

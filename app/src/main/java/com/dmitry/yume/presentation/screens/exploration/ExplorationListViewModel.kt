@@ -9,7 +9,6 @@ import com.dmitry.yume.domain.repository.ExploreRepository
 import com.dmitry.yume.domain.repository.MeRepository
 import com.dmitry.yume.presentation.navigation.ExplorationList
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.combine
 import javax.inject.Inject
 
@@ -33,7 +32,7 @@ class ExplorationListViewModel @Inject constructor(
             pagingData.map { anime ->
                 updates[anime.id]?.let { update ->
                     anime.copy(
-                        myStatus = update.status,
+                        watchStatus = update.watchStatus,
                         myScore = update.score,
                         favorite = update.favorite
                     )

@@ -21,7 +21,7 @@ class HomeViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val homeData = HomeData(
         updated = "2026-10-20",
-        hero = listOf(Anime(1, "Home", null, null, 2026, null, favorite = false)),
+        hero = listOf(Anime(1, "Home", null, null, 2026, null, favorite = false, kind = "tv", episodes = 12, episodesAvailable = 12, genres = emptyList())),
         ranking = listOf(RankedAnime(2, "Ranked", null, null, 2026, null, favorite = false, rank = 1)),
     )
     private val progress = ProgressData(listOf(ProgressItemData(
@@ -136,20 +136,20 @@ class HomeViewModelTest {
         val vm = viewModel()
         runCurrent()
 
-        repository.libraryUpdates.value = mapOf(2 to Status(2, "смотрю", true, 8, null))
+        repository.libraryUpdates.value = mapOf(2 to Status(2, WatchStatus.Watching, true, 8, null))
         runCurrent()
         val ranked = (vm.homeState.value as HomeViewState.Success).homeData.ranking.single()
-        assertEquals("смотрю", ranked.myStatus)
+        assertEquals(WatchStatus.Watching, ranked.watchStatus)
         assertTrue(ranked.favorite)
         assertEquals(8, ranked.myScore)
 
         vm.load()
         runCurrent()
-        assertEquals("смотрю", (vm.homeState.value as HomeViewState.Success).homeData.ranking.single().myStatus)
+        assertEquals(WatchStatus.Watching, (vm.homeState.value as HomeViewState.Success).homeData.ranking.single().watchStatus)
 
         repository.libraryUpdates.value = mapOf(2 to Status(2, null, true, 8, null))
         runCurrent()
-        assertNull((vm.homeState.value as HomeViewState.Success).homeData.ranking.single().myStatus)
+        assertNull((vm.homeState.value as HomeViewState.Success).homeData.ranking.single().watchStatus)
     }
 
     @Test fun `clear progress removes card after server confirms`() = runTest(dispatcher) {
@@ -241,6 +241,8 @@ class HomeViewModelTest {
         override suspend fun getProgress(): ProgressResult { progressCalls++; return progressResponse() }
         override suspend fun getGenres(): GenresResult = error("not used")
         override val libraryUpdates = MutableStateFlow(emptyMap<Int, Status>())
+
+        override suspend fun getStats(): UserStatsResult = error("not used")
         var clearProgressCalls = 0
         var clearProgressResponse: suspend (Int) -> OperationResult = { OperationResult.Success }
         var clearAllProgressCalls = 0
@@ -256,10 +258,10 @@ class HomeViewModelTest {
         }
         override suspend fun getProgressById(id: Int): CurrentProgressResult = error("not used")
         override suspend fun getStatus(id: Int): StatusResult = error("not used")
-        override suspend fun putStatus(id: Int, status: String?): StatusResult = error("not used")
+        override suspend fun putStatus(id: Int, status: WatchStatus?): StatusResult = error("not used")
         override suspend fun putFavorite(id: Int, favorite: Boolean): StatusResult = error("not used")
         override suspend fun putScore(id: Int, score: Int?): StatusResult = error("not used")
-        override fun getAnimeListByStatus(status: String, q: String?): Flow<PagingData<Anime>> = error("not used")
+        override fun getAnimeListByStatus(status: WatchStatus, q: String?): Flow<PagingData<Anime>> = error("not used")
         override fun getAnimeListByFavorite(q: String?): Flow<PagingData<Anime>> = error("not used")
     }
 }

@@ -135,6 +135,43 @@ class PlaybackTest {
     }
 
     @Test
+    fun `navigation skips unreleased episodes and episodes without playable audio in both directions`() {
+        val catalog = playerData(
+            episode(id = 1),
+            episode(id = 2, isAvailable = false),
+            episode(id = 3, sources = emptyList()),
+            episode(id = 4, sources = listOf(PlaybackSource(Provider.Kodik, emptyList()))),
+            episode(id = 5)
+        )
+
+        assertEquals(EpisodeNavigation(null, 5), catalog.navigationFor(1))
+        assertEquals(EpisodeNavigation(1, null), catalog.navigationFor(5))
+        assertEquals(EpisodeNavigation(null, null), catalog.navigationFor(99))
+    }
+
+    @Test
+    fun `empty preferred source falls back without losing the episode position`() {
+        val catalog = playerData(episode(sources = listOf(
+            PlaybackSource(Provider.Kodik, emptyList()),
+            PlaybackSource(Provider.Libria, listOf(voiceover(3)))
+        )))
+        val saved = PlaybackPreference(1, Provider.Kodik, 2, VideoQuality.HD, 5_000L)
+        val result = selectPlayback(catalog, saved) as PlaybackResolution.Success
+        assertEquals(Provider.Libria, result.sourceProvider)
+        assertEquals(3, result.voiceoverId)
+        assertEquals(5_000L, result.positionMs)
+    }
+
+    @Test
+    fun `resume skips episodes with empty sources and resets the position`() {
+        val catalog = playerData(episode(id = 1, sources = emptyList()), episode(id = 2))
+        val saved = PlaybackPreference(1, null, null, null, 5_000L)
+        val result = selectPlayback(catalog, saved) as PlaybackResolution.Success
+        assertEquals(2, result.episodeNumber)
+        assertEquals(0L, result.positionMs)
+    }
+
+    @Test
     fun `episode navigation follows actual sparse list order`() {
         val data = playerData(
             episode(id = 1),

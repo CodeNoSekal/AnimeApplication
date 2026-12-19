@@ -29,10 +29,9 @@ import androidx.compose.ui.unit.dp
 import com.dmitry.yume.presentation.components.SkeletonBlock
 import com.dmitry.yume.presentation.components.SkeletonText
 import com.dmitry.yume.presentation.preview.PreviewData
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.home.components.ranking.getRankIcon
 import com.dmitry.yume.presentation.screens.home.components.topPadding
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
@@ -167,10 +166,10 @@ private fun RankedCardPlaceholder(rank: Int) {
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Главная", locale = "ru", widthDp = 360, heightDp = 800)
 @Composable
 private fun HomePlaceholderPreview() {
-    YumeTheme {
+    YumePreview {
         HomeScreenContent(
             homeData = HomeViewState.Loading,
             progressData = ProgressViewState.Loading,
@@ -183,34 +182,32 @@ private fun HomePlaceholderPreview() {
 }
 
 // Real screen with the placeholder on top at half opacity: every mismatch shows up as a "double"
-@Preview(showBackground = true, backgroundColor = 0xFF14131A, locale = "ru")
+@Preview(group = "Главная", locale = "ru", widthDp = 360, heightDp = 800)
 @Composable
 private fun HomePlaceholderOverlayPreview() {
-    YumeTheme {
-        PreviewImages {
-            Box {
+    YumePreview {
+        Box {
+            HomeScreenContent(
+                homeData = HomeViewState.Success(PreviewData.homeData),
+                progressData = ProgressViewState.Success(PreviewData.progress),
+                onItemClick = {},
+                onSearchClick = {},
+                onPlayClick = {},
+                onRetry = {}
+            )
+
+            Box(
+                modifier = Modifier
+                    .alpha(0.5f)
+            ) {
                 HomeScreenContent(
-                    homeData = HomeViewState.Success(PreviewData.homeData),
-                    progressData = ProgressViewState.Success(PreviewData.progress),
+                    homeData = HomeViewState.Loading,
+                    progressData = ProgressViewState.Loading,
                     onItemClick = {},
                     onSearchClick = {},
                     onPlayClick = {},
                     onRetry = {}
                 )
-
-                Box(
-                    modifier = Modifier
-                        .alpha(0.5f)
-                ) {
-                    HomeScreenContent(
-                        homeData = HomeViewState.Loading,
-                        progressData = ProgressViewState.Loading,
-                        onItemClick = {},
-                        onSearchClick = {},
-                        onPlayClick = {},
-                        onRetry = {}
-                    )
-                }
             }
         }
     }

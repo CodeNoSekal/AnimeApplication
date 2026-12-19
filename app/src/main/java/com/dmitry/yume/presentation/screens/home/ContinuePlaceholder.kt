@@ -20,9 +20,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.presentation.components.SkeletonBlock
 import com.dmitry.yume.presentation.components.SkeletonText
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
@@ -141,5 +143,13 @@ private fun ProgressCardPlaceholder() {
                 }
             }
         }
+    }
+}
+
+@Preview(group = "Главная", locale = "ru", widthDp = 360)
+@Composable
+private fun ContinueLoadingPreview() {
+    YumePreview {
+        ContinuePlaceholder()
     }
 }

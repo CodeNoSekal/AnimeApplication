@@ -1,6 +1,10 @@
 package com.dmitry.yume.presentation.screens.player
 
 import com.dmitry.yume.domain.models.PlaybackCatalog
+import com.dmitry.yume.domain.models.PlaybackEpisode
+
+internal val PlaybackEpisode.isPlayable: Boolean
+    get() = isAvailable && sources.any { it.voiceovers.isNotEmpty() }
 
 data class EpisodeNavigation(
     val previousEpisodeId: Int?,
@@ -22,7 +26,7 @@ fun PlaybackCatalog.navigationFor(
     }
 
     return EpisodeNavigation(
-        previousEpisodeId = episodes.getOrNull(index - 1)?.number,
-        nextEpisodeId = episodes.getOrNull(index + 1)?.number
+        previousEpisodeId = episodes.subList(0, index).lastOrNull { it.isPlayable }?.number,
+        nextEpisodeId = episodes.subList(index + 1, episodes.size).firstOrNull { it.isPlayable }?.number
     )
 }

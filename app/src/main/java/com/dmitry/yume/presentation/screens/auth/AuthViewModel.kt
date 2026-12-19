@@ -21,9 +21,12 @@ import javax.inject.Inject
 class AuthViewModel @Inject constructor(
     private val login: LoginUseCase,
     private val register: RegisterUseCase,
+    savedStateHandle: androidx.lifecycle.SavedStateHandle,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(AuthViewState())
+    private val _state = MutableStateFlow(AuthViewState(
+        mode = if (savedStateHandle.get<Boolean>("register") == true) AuthMode.Register else AuthMode.Login
+    ))
     val state: StateFlow<AuthViewState> = _state.asStateFlow()
 
     private val _events = Channel<AuthEvent>(Channel.BUFFERED)

@@ -1,5 +1,6 @@
 package com.dmitry.yume.presentation.screens.detail
 
+import com.dmitry.yume.domain.models.WatchStatus
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -36,12 +37,12 @@ class DetailViewModel @Inject constructor(
             val anime = loaded.animeDetailed
             val personal = personalStates[currentId]
             loaded.copy(animeDetailed = anime.copy(
-                status = if (personal != null) personal.status else anime.status,
+                watchStatus = if (personal != null) personal.watchStatus else anime.watchStatus,
                 favorite = personal?.favorite ?: anime.favorite,
                 score = if (personal != null) personal.score else anime.score,
                 relations = anime.relations.map { related ->
                     personalStates[related.id]?.let {
-                        related.copy(myStatus = it.status, favorite = it.favorite, myScore = it.score)
+                        related.copy(watchStatus = it.watchStatus, favorite = it.favorite, myScore = it.score)
                     } ?: related
                 }
             ))
@@ -87,7 +88,7 @@ class DetailViewModel @Inject constructor(
         meRepository.putFavorite(currentId, !personal.status.favorite)
     }
 
-    fun putStatus(status: String?) = mutate { meRepository.putStatus(currentId, status) }
+    fun putStatus(status: WatchStatus?) = mutate { meRepository.putStatus(currentId, status) }
 
     fun openScoreEditor() {
         if (_actionState.value.isSaving) return

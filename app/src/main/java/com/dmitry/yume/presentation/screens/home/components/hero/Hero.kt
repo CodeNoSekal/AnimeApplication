@@ -16,9 +16,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.domain.models.Anime
 import com.dmitry.yume.presentation.preview.PreviewData
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.home.components.topPadding
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 
 @Composable
 fun Hero(
@@ -69,16 +68,14 @@ fun Hero(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Главная", locale = "ru", widthDp = 360)
 @Composable
 private fun HeroPreview() {
-    YumeTheme {
-        PreviewImages {
-            Hero(
-                heroes = PreviewData.homeData.hero,
-                contentPadding = PaddingValues(top = 24.dp),
-                onItemClick = {},
-            )
-        }
+    YumePreview {
+        Hero(
+            heroes = PreviewData.homeData.hero,
+            contentPadding = PaddingValues(top = 24.dp),
+            onItemClick = {},
+        )
     }
 }

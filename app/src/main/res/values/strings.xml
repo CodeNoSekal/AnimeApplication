@@ -4,6 +4,8 @@
     <string name="app_name">Yume</string>
 
     <!-- Watch statuses (fixed vocabulary) -->
+    <string name="status_none">Не смотрю</string>
+    <string name="status_add_to_list">В список</string>
     <string name="status_watching">Смотрю</string>
     <string name="status_planned">В планах</string>
     <string name="status_completed">Просмотрено</string>
@@ -50,6 +52,20 @@
         <item quantity="few">часа</item>
         <item quantity="many">часов</item>
         <item quantity="other">часов</item>
+    </plurals>
+
+    <plurals name="episodes">
+        <item quantity="one">%d серия</item>
+        <item quantity="few">%d серии</item>
+        <item quantity="many">%d серий</item>
+        <item quantity="other">%d серии</item>
+    </plurals>
+
+    <plurals name="episodes_of">
+        <item quantity="one">%1$d из %2$s серии</item>
+        <item quantity="few">%1$d из %2$s серий</item>
+        <item quantity="many">%1$d из %2$s серий</item>
+        <item quantity="other">%1$d из %2$s серий</item>
     </plurals>
 
 

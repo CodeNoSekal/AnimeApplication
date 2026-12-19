@@ -45,7 +45,7 @@ class TokenAuthenticatorTest {
         assertEquals(1, fixture.refreshCalls.get())
         assertTrue(retried.all { it?.header("Authorization") == "Bearer new-access" })
         assertEquals(StoredTokens("new-access", "new-refresh"), fixture.storage.getTokens())
-        assertEquals(SessionState.Authenticated(USER), fixture.sessionManager.sessionState.value)
+        assertEquals(USER, (fixture.sessionManager.sessionState.value as? SessionState.Authenticated)?.user)
     }
 
     @Test
@@ -85,7 +85,7 @@ class TokenAuthenticatorTest {
 
         assertEquals("Bearer login-access", retry.await()?.header("Authorization"))
         assertEquals(NEW_LOGIN_TOKENS, fixture.storage.getTokens())
-        assertEquals(SessionState.Authenticated(NEW_USER), fixture.sessionManager.sessionState.value)
+        assertEquals(NEW_USER, (fixture.sessionManager.sessionState.value as? SessionState.Authenticated)?.user)
     }
 
     @Test
@@ -102,7 +102,7 @@ class TokenAuthenticatorTest {
 
         assertEquals("Bearer new-access", retried?.header("Authorization"))
         assertEquals(StoredTokens("new-access", "new-refresh"), fixture.storage.getTokens())
-        assertEquals(SessionState.Authenticated(USER), fixture.sessionManager.sessionState.value)
+        assertEquals(USER, (fixture.sessionManager.sessionState.value as? SessionState.Authenticated)?.user)
     }
 
     @Test
@@ -138,7 +138,7 @@ class TokenAuthenticatorTest {
 
         assertEquals(false, accepted)
         assertEquals(NEW_LOGIN_TOKENS, fixture.storage.getTokens())
-        assertEquals(SessionState.Authenticated(NEW_USER), fixture.sessionManager.sessionState.value)
+        assertEquals(NEW_USER, (fixture.sessionManager.sessionState.value as? SessionState.Authenticated)?.user)
     }
 
     @Test
@@ -153,7 +153,7 @@ class TokenAuthenticatorTest {
 
         assertNull(retried)
         assertEquals(OLD_TOKENS, fixture.storage.getTokens())
-        assertEquals(SessionState.Authenticated(USER), fixture.sessionManager.sessionState.value)
+        assertEquals(USER, (fixture.sessionManager.sessionState.value as? SessionState.Authenticated)?.user)
     }
 
     @Test
@@ -195,7 +195,7 @@ class TokenAuthenticatorTest {
         }
 
         assertEquals(false, accepted)
-        assertEquals(SessionState.Authenticated(NEW_USER), fixture.sessionManager.sessionState.value)
+        assertEquals(NEW_USER, (fixture.sessionManager.sessionState.value as? SessionState.Authenticated)?.user)
     }
 
     @Test

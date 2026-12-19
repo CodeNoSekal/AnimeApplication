@@ -55,7 +55,7 @@ fun TallSectionCard(
                 contentAlignment = Alignment.Center
             ) {
                 SectionPoster(
-                    url = section.posters[1],
+                    url = section.posters.getOrNull(1),
                     modifier = Modifier
                         .align(Alignment.Center)
                         .offset(x = (30).dp, y = 0.dp)
@@ -64,7 +64,7 @@ fun TallSectionCard(
                 )
 
                 SectionPoster(
-                    url = section.posters[0],
+                    url = section.posters.getOrNull(0),
                     modifier = Modifier
                         .align(Alignment.Center)
                         .offset(x = (-30).dp, y = 10.dp)
@@ -77,7 +77,7 @@ fun TallSectionCard(
                 verticalArrangement = Arrangement.spacedBy(5.dp)
             ){
                 Row{
-                    for (digit in section.total.toString()){
+                    for (digit in section.total.coerceAtLeast(0).toString()){
                         Icon(
                             painter = painterResource(digitIcons[digit.digitToInt()]),
                             contentDescription = null,

@@ -34,7 +34,7 @@ object NetworkModule {
     @Qualifier @Retention(AnnotationRetention.BINARY)
     annotation class MainClient
 
-    private const val BASE_URL = "https://api.verkstad.space/"
+    private const val BASE_URL = "https://api.yumeanime.space/"
 
     @Provides @Singleton
     fun provideLoggingInterceptor(): HttpLoggingInterceptor{

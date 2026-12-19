@@ -52,7 +52,7 @@ fun SmallSectionCard(
                 val width = 60.dp
 
                 SectionPoster(
-                    url = section.posters[0],
+                    url = section.posters.getOrNull(0),
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .offset(x = (0).dp, y = (5).dp)
@@ -80,7 +80,7 @@ fun SmallSectionCard(
                 )
 
                 Row{
-                    for (digit in section.total.toString()){
+                    for (digit in section.total.coerceAtLeast(0).toString()){
                         Icon(
                             painter = painterResource(digitIcons[digit.digitToInt()]),
                             contentDescription = null,

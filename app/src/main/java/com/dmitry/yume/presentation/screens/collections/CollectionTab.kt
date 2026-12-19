@@ -1,9 +1,11 @@
 package com.dmitry.yume.presentation.screens.collections
 
-enum class CollectionTab(val title: String, val status: String?){
-    FAVORITES("Избранное", null),
-    WATCHING("Смотрю", "смотрю"),
-    PLANNED("В планах", "в планах"),
-    COMPLETED("Просмотрено", "просмотрено"),
-    DROPPED("Брошено", "брошено"),
+import com.dmitry.yume.domain.models.WatchStatus
+
+enum class CollectionTab(val status: WatchStatus?) {
+    FAVORITES(null),
+    WATCHING(WatchStatus.Watching),
+    PLANNED(WatchStatus.Planned),
+    COMPLETED(WatchStatus.Completed),
+    DROPPED(WatchStatus.Dropped),
 }

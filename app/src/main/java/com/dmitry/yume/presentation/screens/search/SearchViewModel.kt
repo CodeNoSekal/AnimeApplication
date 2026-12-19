@@ -60,11 +60,15 @@ class SearchViewModel @Inject constructor(
                                     titleEn = anime.titleEn,
                                     posterUrl = anime.posterUrl,
                                     year = anime.year,
+                                    airedOn = anime.airedOn,
                                     rating = anime.rating,
                                     status = anime.releaseStatus,
                                     favorite = anime.favorite,
                                     kind = anime.kind,
-                                    myStatus = anime.status,
+                                    episodes = anime.episodesTotal,
+                                    episodesAvailable = anime.episodesAvailable,
+                                    genres = anime.genres,
+                                    watchStatus = anime.watchStatus,
                                     myScore = anime.score,
                                 )
                             }

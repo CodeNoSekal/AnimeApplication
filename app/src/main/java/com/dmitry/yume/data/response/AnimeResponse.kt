@@ -2,6 +2,7 @@ package com.dmitry.yume.data.response
 
 import com.dmitry.yume.domain.models.Anime
 import com.dmitry.yume.domain.models.AnimeDetailed
+import com.dmitry.yume.domain.models.WatchStatus
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 import kotlin.String
@@ -31,19 +32,28 @@ data class AnimeShortResponse(
     val titleEn: String? = null,
     @param:Json(name = "poster_url")
     val posterUrl: String? = null,
+
+    val kind: String? = null,
+    val status: String? = null,
     val year: Int? = null,
     @param:Json(name = "shikimori_rating")
     val rating: Double? = null,
-    val status: String? = null,
-    val kind: String? = null,
-    @param:Json(name = "is_available")
-    val isAvailable: Boolean = false,
 
-    @param:Json(name = "my_status")
-    val myStatus: String? = null,
+    val episodes: Int? = null,
+    @param:Json(name = "episodes_available")
+    val episodesAvailable: Int? = null,
+
+    val genres: List<String>? = null,
+
+    @param:Json(name = "watch_status")
+    val watchStatus: String? = null,
     val favorite: Boolean = false,
     @param:Json(name = "my_score")
     val myScore: Int? = null,
+    @param:Json(name = "aired_on")
+    val airedOn: String? = null,
+    @param:Json(name = "aired_on_precision")
+    val airedOnPrecision: String? = null,
 )
 
 @JsonClass(generateAdapter = true)
@@ -73,8 +83,8 @@ data class AnimeDetailResponse(
     @param:Json(name = "has_libria")
     val hasLibria: Boolean = false,
 
-    @param:Json(name = "my_status")
-    val myStatus: String? = null,
+    @param:Json(name = "watch_status")
+    val watchStatus: String? = null,
     val favorite: Boolean = false,
     @param:Json(name = "my_score")
     val myScore: Int? = null,
@@ -116,9 +126,13 @@ fun AnimeShortResponse.toDomain(): Anime {
         status = status,
         favorite = favorite,
         kind = kind,
-        isAvailable = isAvailable,
-        myStatus = myStatus,
+        episodes = episodes,
+        episodesAvailable = episodesAvailable,
+        genres = genres,
+        watchStatus = WatchStatus.fromRaw(watchStatus),
         myScore = myScore,
+        airedOn = airedOn,
+        airedOnPrecision = airedOnPrecision,
     )
 }
 
@@ -137,7 +151,7 @@ fun AnimeDetailResponse.toDomain(): AnimeDetailed{
         isAvailable = isAvailable,
         hasKodik = hasKodik,
         hasLibria = hasLibria,
-        status = myStatus,
+        watchStatus = WatchStatus.fromRaw(watchStatus),
         favorite = favorite,
         score = myScore,
         relations = relations.toDomain(),

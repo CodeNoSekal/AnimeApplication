@@ -1,11 +1,15 @@
 package com.dmitry.yume.presentation.screens.detail.components
 
+import com.dmitry.yume.presentation.ui.theme.label
+import com.dmitry.yume.presentation.ui.theme.statusColor
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -17,8 +21,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.R
+import com.dmitry.yume.presentation.preview.PreviewData
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.detail.StatusViewState
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
@@ -33,16 +41,8 @@ fun StatusButton(
     val mainColor =
         Color.Black.copy(alpha = 0.1f)
 
-    val contentColor =
-        if ((statusState is StatusViewState.Success)) {
-            when (statusState.status.status) {
-                "watching", "смотрю" -> colors.statusWatching
-                "planned", "в планах" -> colors.statusPlanned
-                "completed", "просмотрено" -> colors.statusCompleted
-                "dropped", "брошено" -> colors.statusDropped
-                else -> colors.textMuted
-            }
-        } else colors.textMuted
+    val watchStatus = (statusState as? StatusViewState.Success)?.status?.watchStatus
+    val contentColor = watchStatus?.let { colors.statusColor(it) } ?: colors.textMuted
 
     Surface(
         onClick = onClick,
@@ -58,17 +58,12 @@ fun StatusButton(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if ((statusState is StatusViewState.Success)) {
-                Text(when (val value = statusState.status.status) {
-                    "watching" -> "Смотрю"
-                    "planned" -> "В планах"
-                    "completed" -> "Просмотрено"
-                    "dropped" -> "Брошено"
-                    null -> "В список"
-                    else -> value.replaceFirstChar { it.uppercase() }
-                },
+            if (statusState is StatusViewState.Success) {
+                Text(
+                    text = watchStatus?.label() ?: stringResource(R.string.status_add_to_list),
                     style = YumeType.bodyMedium,
-                    color = contentColor)
+                    color = contentColor,
+                )
             }
 
             if (statusState is StatusViewState.Loading) {
@@ -86,6 +81,24 @@ fun StatusButton(
                     tint = colors.textMuted
                 )
             }
+        }
+    }
+}
+
+@Preview(name = "Кнопка статуса", group = "Тайтл", locale = "ru", widthDp = 360)
+@Composable
+private fun StatusButtonPreview() {
+    YumePreview {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            StatusButton(onClick = {}, statusState = StatusViewState.Success(PreviewData.personal))
+            StatusButton(
+                onClick = {},
+                statusState = StatusViewState.Success(PreviewData.personal.copy(watchStatus = null)),
+            )
+            StatusButton(onClick = {}, statusState = StatusViewState.Loading)
         }
     }
 }

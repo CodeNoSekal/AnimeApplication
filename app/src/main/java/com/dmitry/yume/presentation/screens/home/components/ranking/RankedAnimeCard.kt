@@ -20,10 +20,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.dmitry.yume.R
 import com.dmitry.yume.domain.models.RankedAnime
+import com.dmitry.yume.presentation.preview.PreviewData
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
@@ -97,5 +100,13 @@ fun getRankIcon(rank: Int): Int {
         9 -> R.drawable.ic_top_9
         10 -> R.drawable.ic_top_10
         else -> R.drawable.ic_top_1
+    }
+}
+
+@Preview(group = "Главная", locale = "ru", widthDp = 360)
+@Composable
+private fun RankedAnimeCardPreview() {
+    YumePreview {
+        RankedAnimeCard(anime = PreviewData.ranking.first(), onItemClick = {})
     }
 }

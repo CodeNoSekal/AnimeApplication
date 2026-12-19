@@ -10,8 +10,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.presentation.preview.PreviewData
-import com.dmitry.yume.presentation.preview.PreviewImages
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
+import com.dmitry.yume.presentation.preview.YumePreview
 
 @Composable
 fun SeasonPosters(
@@ -51,29 +50,25 @@ fun SeasonPosters(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Подборки", locale = "ru", widthDp = 360)
 @Composable
 private fun SeasonPostersPreview() {
-    YumeTheme {
-        PreviewImages {
-            SeasonCard(
-                season = PreviewData.seasons[0],
-                onClick = {}
-            )
-        }
+    YumePreview {
+        SeasonCard(
+            season = PreviewData.seasons[0],
+            onClick = {}
+        )
     }
 }
 
 // Season without posters: the card must still look fine
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Подборки", locale = "ru", widthDp = 360)
 @Composable
 private fun SeasonPostersEmptyPreview() {
-    YumeTheme {
-        PreviewImages {
-            SeasonCard(
-                season = PreviewData.seasons[1],
-                onClick = {}
-            )
-        }
+    YumePreview {
+        SeasonCard(
+            season = PreviewData.seasons[1],
+            onClick = {}
+        )
     }
 }

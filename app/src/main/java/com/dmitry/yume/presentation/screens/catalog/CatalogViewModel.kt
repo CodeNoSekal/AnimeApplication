@@ -1,5 +1,6 @@
 package com.dmitry.yume.presentation.screens.catalog
 
+import com.dmitry.yume.domain.models.WatchStatus
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
@@ -70,7 +71,7 @@ class CatalogViewModel @Inject constructor(
                 pagingData.map { anime ->
                     updates[anime.id]?.let { update ->
                         anime.copy(
-                            myStatus = update.status,
+                            watchStatus = update.watchStatus,
                             myScore = update.score,
                             favorite = update.favorite
                         )
@@ -137,7 +138,7 @@ class CatalogViewModel @Inject constructor(
         }
     }
 
-    fun assignCollection(collection: Collection) {
+    fun assignCollection(collection: WatchStatus) {
         _draftFilters.update { options ->
             when(collection) {
                 in options.collections -> options.copy(

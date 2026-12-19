@@ -10,8 +10,7 @@ import com.dmitry.yume.domain.usecase.RegisterUseCase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -38,6 +37,16 @@ class AuthViewModelTest {
     }
 
     @Test
+    fun `registration route opens registration and keeps manual switching available`() {
+        val repo = FakeAuthRepository { _, _ -> error("unused") }
+        val vm = AuthViewModel(LoginUseCase(repo), RegisterUseCase(repo),
+            androidx.lifecycle.SavedStateHandle(mapOf("register" to true)))
+        assertEquals(AuthMode.Register, vm.state.value.mode)
+        vm.toggleMode()
+        assertEquals(AuthMode.Login, vm.state.value.mode)
+    }
+
+    @Test
     fun `rapid double submit starts one login request`() = runTest(dispatcher) {
         val finishLogin = CompletableDeferred<AuthResult>()
         val loginCalls = AtomicInteger()
@@ -49,7 +58,8 @@ class AuthViewModelTest {
         )
         val viewModel = AuthViewModel(
             login = LoginUseCase(repository),
-            register = RegisterUseCase(repository)
+            register = RegisterUseCase(repository),
+            savedStateHandle = androidx.lifecycle.SavedStateHandle()
         )
         viewModel.onEmailChange("user@example.com")
         viewModel.onPasswordChange("password")
@@ -68,8 +78,7 @@ class AuthViewModelTest {
     private class FakeAuthRepository(
         private val login: suspend (String, String) -> AuthResult
     ) : AuthRepository {
-        override val sessionState: Flow<SessionState> =
-            flowOf(SessionState.Guest)
+        override val sessionState = MutableStateFlow<SessionState>(SessionState.Guest)
 
         override suspend fun register(
             email: String,

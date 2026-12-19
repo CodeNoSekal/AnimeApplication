@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -25,7 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.dmitry.yume.presentation.preview.PreviewData
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
@@ -87,5 +90,19 @@ fun ScorePickerContent(
                 Text("Удалить оценку", color = colors.textSecondary)
             }
         }
+    }
+}
+
+@Preview(group = "Тайтл", locale = "ru", widthDp = 360)
+@Composable
+private fun ScorePickerPreview() {
+    YumePreview {
+        ScorePickerContent(
+            title = PreviewData.detail.title,
+            initialScore = PreviewData.personal.score,
+            isSaving = false,
+            error = null,
+            onSave = {},
+        )
     }
 }

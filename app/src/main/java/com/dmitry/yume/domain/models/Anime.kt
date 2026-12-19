@@ -1,8 +1,5 @@
 package com.dmitry.yume.domain.models
 
-import com.dmitry.yume.presentation.screens.catalog.ReleaseStatus
-import com.squareup.moshi.Json
-
 data class Anime(
     val id: Int,
     val title: String?,
@@ -13,9 +10,14 @@ data class Anime(
     val status: String? = null,
     val favorite: Boolean,
 
-    val kind: String? = null,
-    val isAvailable: Boolean = false,
+    val kind: String?,
+    val episodes: Int?,
+    val episodesAvailable: Int?,
 
-    val myStatus: String? = null,
+    val genres: List<String>?,
+
+    val watchStatus: WatchStatus? = null,
     val myScore: Int? = null,
+    val airedOn: String? = null,
+    val airedOnPrecision: String? = null,
 )

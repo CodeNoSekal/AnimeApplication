@@ -1,11 +1,8 @@
 package com.dmitry.yume.domain.models
 
-import com.squareup.moshi.JsonClass
-
-@JsonClass(generateAdapter = true)
 data class Status(
     val animeId: Int,
-    val status: String?,
+    val watchStatus: WatchStatus?,
     val favorite: Boolean,
     val score: Int?,
     val review: String?

@@ -1,6 +1,8 @@
 package com.dmitry.yume.presentation.screens.profile.settings.email
 
 import androidx.lifecycle.ViewModel
+import com.dmitry.yume.domain.validation.AuthValidation
+import com.dmitry.yume.domain.validation.FieldResult
 import androidx.lifecycle.viewModelScope
 import com.dmitry.yume.domain.models.SessionState
 import com.dmitry.yume.domain.repository.AuthRepository
@@ -41,6 +43,7 @@ class ChangeEmailViewModel @Inject constructor(
             ) {
             _state.update {
                 current.copy(
+                    saveStatus = SaveStatus.Idle,
                     password = value
                 )
             }
@@ -55,6 +58,7 @@ class ChangeEmailViewModel @Inject constructor(
             ) {
             _state.update {
                 current.copy(
+                    saveStatus = SaveStatus.Idle,
                     newEmail = value
                 )
             }
@@ -63,17 +67,22 @@ class ChangeEmailViewModel @Inject constructor(
 
     var saveJob: Job? = null
 
-    fun savePassword(){
+    fun saveEmail(){
         val current = _state.value as? ChangeEmailViewState.Editing ?: return
 
-        saveJob?.cancel()
+        if (saveJob?.isActive == true) return
+        val invalid = AuthValidation.email(current.newEmail.trim()) as? FieldResult.Invalid
+        if (invalid != null || current.password.isBlank()) {
+            _state.value = current.copy(saveStatus = SaveStatus.Failed(invalid?.message ?: "Введите пароль"))
+            return
+        }
         saveJob = viewModelScope.launch {
             _state.update { current.copy(
                 saveStatus = SaveStatus.Saving
             ) }
 
             when(val result = authRepository.changeEmail(
-                current.newEmail,
+                current.newEmail.trim(),
                 current.password)
             ) {
                 is OperationResult.Error -> {

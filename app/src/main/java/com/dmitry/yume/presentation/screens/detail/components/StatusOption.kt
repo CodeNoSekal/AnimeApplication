@@ -1,5 +1,7 @@
 package com.dmitry.yume.presentation.screens.detail.components
 
+import com.dmitry.yume.domain.models.WatchStatus
+import com.dmitry.yume.presentation.ui.theme.statusColor
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,19 +21,12 @@ import com.dmitry.yume.presentation.ui.theme.YumeType
 @Composable
 fun StatusOption(
     text: String,
-    status: String?,
+    status: WatchStatus?,
     selected: Boolean,
     onClick: () -> Unit,
     enabled: Boolean = true
 ) {
-    val contentColor =
-        when (status) {
-            "смотрю" -> colors.statusWatching
-            "в планах" -> colors.statusPlanned
-            "просмотрено" -> colors.statusCompleted
-            "брошено" -> colors.statusDropped
-            else -> colors.textMuted
-        }
+    val contentColor = status?.let { colors.statusColor(it) } ?: colors.textMuted
 
     Surface(
         onClick = onClick,

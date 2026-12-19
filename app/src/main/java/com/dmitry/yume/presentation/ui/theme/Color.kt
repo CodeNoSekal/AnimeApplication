@@ -18,7 +18,7 @@ val YuInk500 = Color(0xFF383E5E) // disabled fill
 
 // ---- Text ramp ----
 val YuFg1 = Color(0xFFF3F4FB) // primary text
-val YuFg2 = Color(0xFFA2A5C2) // secondary text
+val YuFg2 = Color(0xFFA2A5C2) // secondary text№
 val YuFg3 = Color(0xFF71748F) // tertiary / muted
 val YuFg4 = Color(0xFF4B4F6E) // faint / placeholder
 

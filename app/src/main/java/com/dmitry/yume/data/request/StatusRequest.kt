@@ -1,9 +1,11 @@
 package com.dmitry.yume.data.request
 
+import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 
 @JsonClass(generateAdapter = true)
 data class StatusRequest(
+    @param:Json(name = "watch_status")
     val status: String?
 )
 

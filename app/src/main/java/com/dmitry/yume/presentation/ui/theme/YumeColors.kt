@@ -1,5 +1,9 @@
 package com.dmitry.yume.presentation.ui.theme
 
+import com.dmitry.yume.domain.models.WatchStatus
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.dmitry.yume.R
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
@@ -44,10 +48,20 @@ data class YumeColors(
     val scrim: Color = YuScrim,
 )
 
-fun YumeColors.statusColor(key: String): Color = when (key) {
-    "watching" -> statusWatching
-    "planned" -> statusPlanned
-    "completed" -> statusCompleted
-    "dropped" -> statusDropped
+fun YumeColors.statusColor(status: WatchStatus?): Color = when (status) {
+    WatchStatus.Watching -> statusWatching
+    WatchStatus.Planned -> statusPlanned
+    WatchStatus.Completed -> statusCompleted
+    WatchStatus.Dropped -> statusDropped
     else -> textMuted
 }
+
+@Composable
+fun WatchStatus.label(): String = stringResource(
+    when (this) {
+        WatchStatus.Watching -> R.string.status_watching
+        WatchStatus.Planned -> R.string.status_planned
+        WatchStatus.Completed -> R.string.status_completed
+        WatchStatus.Dropped -> R.string.status_dropped
+    }
+)

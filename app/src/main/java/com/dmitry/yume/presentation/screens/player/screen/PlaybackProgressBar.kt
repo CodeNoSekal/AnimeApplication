@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,7 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.ui.theme.YumeTheme
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 
@@ -132,6 +135,22 @@ fun PlaybackProgressBar(
                     )
                 )
                 .background(YumeTheme.colors.accent)
+        )
+    }
+}
+
+@Preview(group = "Плеер", locale = "ru", widthDp = 360)
+@Composable
+private fun PlaybackProgressBarPreview() {
+    YumePreview {
+        PlaybackProgressBar(
+            progress = 0.4f,
+            onSeekStart = {},
+            onSeekPreview = {},
+            onSeekEnd = {},
+            onSeekCancel = {},
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            isLandscape = false,
         )
     }
 }

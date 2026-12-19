@@ -12,10 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.R
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.profile.ProfilePreviewData
 import com.dmitry.yume.presentation.screens.profile.main.ProfileContent
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,19 +42,17 @@ fun ProfileActionsTopBar(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Профиль", locale = "ru", widthDp = 360)
 @Composable
 private fun ProfileActionsTopBarPreview() {
-    YumeTheme {
-        PreviewImages {
-            ProfileContent(
-                userStats = ProfilePreviewData.userStats,
-                onEditClick = {},
-                onSettingsClick = {},
-                onRefresh = { },
-                isRefreshing = false,
-                user = ProfilePreviewData.user,
-            )
-        }
+    YumePreview {
+        ProfileContent(
+            userStats = ProfilePreviewData.userStats,
+            onEditClick = {},
+            onSettingsClick = {},
+            onRefresh = { },
+            isRefreshing = false,
+            user = ProfilePreviewData.user,
+        )
     }
 }

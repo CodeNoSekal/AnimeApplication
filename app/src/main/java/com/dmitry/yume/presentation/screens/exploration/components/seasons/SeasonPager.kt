@@ -13,8 +13,7 @@ import androidx.compose.ui.unit.dp
 import com.dmitry.yume.domain.models.Season
 import com.dmitry.yume.presentation.components.PagerIndicator
 import com.dmitry.yume.presentation.preview.PreviewData
-import com.dmitry.yume.presentation.preview.PreviewImages
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
+import com.dmitry.yume.presentation.preview.YumePreview
 
 @Composable
 fun SeasonPager(
@@ -53,15 +52,13 @@ fun SeasonPager(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Подборки", locale = "ru", widthDp = 360)
 @Composable
 private fun SeasonPagerPreview() {
-    YumeTheme {
-        PreviewImages {
-            SeasonPager(
-                seasons = PreviewData.seasons,
-                onSeasonClick = {},
-            )
-        }
+    YumePreview {
+        SeasonPager(
+            seasons = PreviewData.seasons,
+            onSeasonClick = {},
+        )
     }
 }

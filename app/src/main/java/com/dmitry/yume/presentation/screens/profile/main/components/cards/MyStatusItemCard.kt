@@ -15,11 +15,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.domain.models.LibraryStatusItem
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.profile.ProfilePreviewData
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
+import com.dmitry.yume.presentation.ui.theme.label
 import com.dmitry.yume.presentation.ui.theme.statusColor
 
 @Composable
@@ -29,7 +29,7 @@ fun MyStatusItemCard(
     isActive: Boolean = true,
 ) {
 
-    val color = colors.statusColor(item.key)
+    val color = colors.statusColor(item.watchStatus)
     val shape = RoundedCornerShape(20.dp)
 
     Column(
@@ -48,14 +48,14 @@ fun MyStatusItemCard(
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
-            text = item.title,
+            text = item.watchStatus?.label() ?: item.title,
             style = YumeType.h3.copy(
                 fontWeight = FontWeight.ExtraBold
             ),
             color = if (isActive)
-                colors.statusColor(item.key).copy(alpha = 0.75f)
+                color.copy(alpha = 0.75f)
             else
-                colors.statusColor(item.key).copy(alpha = 0.5f),
+                color.copy(alpha = 0.5f),
         )
 
         if (isActive) {
@@ -70,15 +70,13 @@ fun MyStatusItemCard(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Профиль", locale = "ru", widthDp = 360)
 @Composable
 private fun MyStatusItemCardPreview() {
-    YumeTheme {
-        PreviewImages {
-            MyStatusItemCard(
-                item = ProfilePreviewData.userStats.library.lists[0],
-                isActive = false
-            )
-        }
+    YumePreview {
+        MyStatusItemCard(
+            item = ProfilePreviewData.userStats.library.lists[0],
+            isActive = false
+        )
     }
 }

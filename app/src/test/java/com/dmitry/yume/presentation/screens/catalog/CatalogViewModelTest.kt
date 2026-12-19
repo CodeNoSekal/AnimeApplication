@@ -1,5 +1,6 @@
 package com.dmitry.yume.presentation.screens.catalog
 
+import com.dmitry.yume.domain.models.WatchStatus
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
@@ -78,11 +79,11 @@ class CatalogViewModelTest {
         runCurrent()
         val requests = repository.loads.toList()
 
-        for (status in listOf("watching", "completed", null)) {
+        for (status in listOf(WatchStatus.Watching, WatchStatus.Completed, null)) {
             library.libraryUpdates.value = mapOf(10 to LibraryStatus(10, status, true, 9, null))
             runCurrent()
             val updated = items.peek(10)!!
-            assertEquals(status, updated.myStatus)
+            assertEquals(status, updated.watchStatus)
             assertEquals("released", updated.status)
             assertEquals(9, updated.myScore)
             assertTrue(updated.favorite)
@@ -101,13 +102,13 @@ class CatalogViewModelTest {
         collection.cancel()
         runCurrent()
         val requests = repository.loads.toList()
-        library.libraryUpdates.value = mapOf(10 to LibraryStatus(10, "planned", true, null, null))
+        library.libraryUpdates.value = mapOf(10 to LibraryStatus(10, WatchStatus.Planned, true, null, null))
         runCurrent()
 
         val returned = presenter()
         backgroundScope.launch { vm.catalog.value.anime.collectLatest(returned::collectFrom) }
         runCurrent()
-        assertEquals("planned", returned.peek(10)?.myStatus)
+        assertEquals(WatchStatus.Planned, returned.peek(10)?.watchStatus)
         assertEquals(requests, repository.loads)
     }
 
@@ -189,7 +190,7 @@ class CatalogViewModelTest {
                         return LoadResult.Page(
                             (start until end).map { index ->
                                 val id = if (options.sort == "title") 299 - index else index
-                                Anime(id, "Anime $id", null, null, 2026, null, "released", false)
+                                Anime(id, "Anime $id", null, null, 2026, null, "released", false, kind = "tv", episodes = 12, episodesAvailable = 12, genres = emptyList())
                             },
                             if (start == 0) null else start - 50,
                             if (end == 300) null else end
@@ -205,14 +206,18 @@ class CatalogViewModelTest {
 
     private class FakeMeRepository : MeRepository {
         override val libraryUpdates = MutableStateFlow<Map<Int, LibraryStatus>>(emptyMap())
+
+        override suspend fun getStats(): UserStatsResult = error("not used")
+        override suspend fun clearProgress(id: Int): OperationResult = error("not used")
+        override suspend fun clearAllProgress(): OperationResult = error("not used")
         override suspend fun putProgress(progress: Progress): OperationResult = error("not used")
         override suspend fun getProgress(): ProgressResult = error("not used")
         override suspend fun getProgressById(id: Int): CurrentProgressResult = error("not used")
         override suspend fun getStatus(id: Int): StatusResult = error("not used")
-        override suspend fun putStatus(id: Int, status: String?): StatusResult = error("not used")
+        override suspend fun putStatus(id: Int, status: WatchStatus?): StatusResult = error("not used")
         override suspend fun putFavorite(id: Int, favorite: Boolean): StatusResult = error("not used")
         override suspend fun putScore(id: Int, score: Int?): StatusResult = error("not used")
-        override fun getAnimeListByStatus(status: String, q: String?): Flow<PagingData<Anime>> = error("not used")
+        override fun getAnimeListByStatus(status: WatchStatus, q: String?): Flow<PagingData<Anime>> = error("not used")
         override fun getAnimeListByFavorite(q: String?): Flow<PagingData<Anime>> = error("not used")
     }
 }

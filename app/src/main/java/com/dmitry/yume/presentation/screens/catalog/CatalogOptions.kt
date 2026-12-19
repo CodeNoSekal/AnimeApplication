@@ -1,5 +1,6 @@
 package com.dmitry.yume.presentation.screens.catalog
 
+import com.dmitry.yume.domain.models.WatchStatus
 import com.dmitry.yume.domain.models.SearchOptions
 
 data class CatalogOptions(
@@ -14,8 +15,8 @@ data class FilterOptions(
     val yearFrom: Int? = null,
     val yearTo: Int? = null,
     val kinds: Set<AnimeKind> = emptySet(),
-    val collections: Set<Collection> = emptySet(),
-    val excludeCollections: Set<Collection> = emptySet(),
+    val collections: Set<WatchStatus> = emptySet(),
+    val excludeCollections: Set<WatchStatus> = emptySet(),
 )
 
 data class SortingOptions(
@@ -31,8 +32,8 @@ fun CatalogOptions.toDomain() = SearchOptions(
     yearFrom = filters.yearFrom,
     yearTo = filters.yearTo,
     kinds = filters.kinds.map { it.raw },
-    myStatuses = filters.collections.map { it.raw },
-    excludeMyStatuses = filters.excludeCollections.map { it.raw },
+    watchStatuses = filters.collections.toList(),
+    excludeWatchStatuses = filters.excludeCollections.toList(),
     sort = sorting.sort.toRaw(),
     order = sorting.order.toRaw(),
 )
@@ -44,16 +45,6 @@ enum class ReleaseStatus(
     Anons("anons", "Анонс"),
     Ongoing("ongoing", "Онгоинг"),
     Released("released", "Вышел"),
-}
-
-enum class Collection(
-    val raw: String,
-    val title: String,
-){
-    Watching("watching", "Смотрю"),
-    Planned("planned", "В планах"),
-    Completed("completed", "Просмотрено"),
-    Dropped("dropped", "Брошено"),
 }
 
 enum class Sort {

@@ -7,9 +7,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.dmitry.yume.R
 import com.dmitry.yume.domain.models.Section
 import com.dmitry.yume.presentation.preview.PreviewData
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.exploration.ExplorationContent
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 
 enum class SectionCardSize { Tall, Small, Wide}
 @Composable
@@ -53,17 +52,15 @@ internal val digitIcons = listOf(
     R.drawable.ic_digit_9,
 )
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Подборки", locale = "ru", widthDp = 360)
 @Composable
 private fun SectionCardPreview() {
-    YumeTheme {
-        PreviewImages {
-            ExplorationContent(
-                exploreData = PreviewData.explore,
-                modifier = Modifier,
-                onSeasonClick = {},
-                onSectionClick = {},
-            )
-        }
+    YumePreview {
+        ExplorationContent(
+            exploreData = PreviewData.explore,
+            modifier = Modifier,
+            onSeasonClick = {},
+            onSectionClick = {},
+        )
     }
 }

@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.presentation.components.SkeletonBlock
+import com.dmitry.yume.presentation.preview.YumePreview
 
 @Composable
 fun ListItemPlaceholder(
@@ -38,5 +40,13 @@ fun ListItemPlaceholder(
             Spacer(Modifier.height(8.dp))
             SkeletonBlock(Modifier.fillMaxWidth(0.55f).height(14.dp), subdued = true)
         }
+    }
+}
+
+@Preview(group = "Компоненты", locale = "ru", widthDp = 360)
+@Composable
+private fun ListItemPlaceholderPreview() {
+    YumePreview {
+        ListItemPlaceholder()
     }
 }

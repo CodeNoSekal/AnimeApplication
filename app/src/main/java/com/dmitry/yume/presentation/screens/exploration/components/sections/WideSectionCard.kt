@@ -61,7 +61,7 @@ fun WideSectionCard(
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Row{
-                    for (digit in section.total.toString()){
+                    for (digit in section.total.coerceAtLeast(0).toString()){
                         Icon(
                             painter = painterResource(digitIcons[digit.digitToInt()]),
                             contentDescription = null,
@@ -92,7 +92,7 @@ fun WideSectionCard(
                 val width = 70.dp
 
                 SectionPoster(
-                    url = section.posters[1],
+                    url = section.posters.getOrNull(1),
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .offset(x = (20).dp, y = (5).dp)
@@ -101,7 +101,7 @@ fun WideSectionCard(
                 )
 
                 SectionPoster(
-                    url = section.posters[0],
+                    url = section.posters.getOrNull(0),
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .offset(x = (-30).dp, y = 0.dp)

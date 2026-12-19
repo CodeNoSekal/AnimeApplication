@@ -2,6 +2,7 @@ package com.dmitry.yume.data.response
 
 import com.dmitry.yume.domain.models.HomeData
 import com.dmitry.yume.domain.models.RankedAnime
+import com.dmitry.yume.domain.models.WatchStatus
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 
@@ -32,8 +33,8 @@ data class RankedAnimeResponse(
     @param:Json(name = "is_available")
     val isAvailable: Boolean = false,
 
-    @param:Json(name = "my_status")
-    val myStatus: String? = null,
+    @param:Json(name = "watch_status")
+    val watchStatus: String? = null,
     val favorite: Boolean = false,
     @param:Json(name = "my_score")
     val myScore: Int? = null,
@@ -52,7 +53,7 @@ fun RankedAnimeResponse.toDomain(): RankedAnime {
         status = status,
         favorite = favorite,
         kind = kind,
-        myStatus = myStatus,
+        watchStatus = WatchStatus.fromRaw(watchStatus),
         myScore = myScore,
         rank = rank
     )
@@ -61,7 +62,7 @@ fun RankedAnimeResponse.toDomain(): RankedAnime {
 fun HomeResponse.toDomain(): HomeData{
     return HomeData(
         updated = updated,
-        hero = hero.map { it.toDomain() },
-        ranking = ranking.map { it.toDomain() }
+        hero = hero.distinctBy { it.id }.map { it.toDomain() },
+        ranking = ranking.distinctBy { it.id }.map { it.toDomain() }
     )
 }

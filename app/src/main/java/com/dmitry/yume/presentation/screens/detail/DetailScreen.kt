@@ -28,8 +28,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.domain.models.AnimeDetailed
+import com.dmitry.yume.domain.models.WatchStatus
+import com.dmitry.yume.presentation.preview.PreviewData
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.detail.components.Background
 import com.dmitry.yume.presentation.screens.detail.components.ScorePickerContent
 import com.dmitry.yume.presentation.screens.detail.components.StatusPickerContent
@@ -42,7 +46,7 @@ fun DetailScreen(
     onPlayClick: (Int) -> Unit,
     animeData: AnimeDetailed,
     statusState: StatusViewState,
-    onStatusSelected: (String?) -> Unit,
+    onStatusSelected: (WatchStatus?) -> Unit,
     onFavoriteClick: () -> Unit,
     onRelationClick: (Int) -> Unit,
     actionState: DetailActionState,
@@ -137,5 +141,28 @@ fun DetailScreen(
                 onSave = onScoreSave
             )
         }
+    }
+}
+
+@Preview(group = "Тайтл", locale = "ru", widthDp = 360, heightDp = 800)
+@Composable
+private fun DetailPreview() {
+    YumePreview {
+        DetailScreen(
+            onBackClick = {},
+            onPlayClick = {},
+            animeData = PreviewData.detail,
+            statusState = StatusViewState.Success(PreviewData.personal),
+            onStatusSelected = {},
+            onFavoriteClick = {},
+            onRelationClick = {},
+            actionState = DetailActionState(),
+            scoreEditor = ScoreEditorState(),
+            onScoreClick = {},
+            onScoreDismiss = {},
+            onScoreSave = {},
+            onErrorDismiss = {},
+            onRetryPersonal = {},
+        )
     }
 }

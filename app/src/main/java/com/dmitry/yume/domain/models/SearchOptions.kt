@@ -11,8 +11,8 @@ data class SearchOptions(
     val excludeKinds: List<String> = emptyList(),
     val minRating: Double? = null,
     val maxRating: Double? = null,
-    val myStatuses: List<String> = emptyList(),
-    val excludeMyStatuses: List<String> = emptyList(),
+    val watchStatuses: List<WatchStatus> = emptyList(),
+    val excludeWatchStatuses: List<WatchStatus> = emptyList(),
     val sort: String = "rating",
     val order: String = "desc",
 )

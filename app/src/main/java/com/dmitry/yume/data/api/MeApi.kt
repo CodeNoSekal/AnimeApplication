@@ -86,7 +86,7 @@ interface MeApi {
         page: Int,
         @Query("per_page")
         perPage: Int = 50,
-        @Query("status")
+        @Query("watch_status")
         status: String,
         @Query("q")
         q: String? = null,

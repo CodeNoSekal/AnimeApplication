@@ -13,7 +13,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.presentation.components.SearchButton
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
+import com.dmitry.yume.presentation.preview.YumePreview
 
 @Composable
 fun ExplorationTopBar(
@@ -36,10 +36,10 @@ fun ExplorationTopBar(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Подборки", locale = "ru", widthDp = 360)
 @Composable
 private fun ExplorationTopBarPreview() {
-    YumeTheme {
+    YumePreview {
         ExplorationTopBar(
             onSearchClick = {}
         )

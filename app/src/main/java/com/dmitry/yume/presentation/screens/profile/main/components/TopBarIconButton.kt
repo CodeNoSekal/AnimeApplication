@@ -17,7 +17,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.R
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 
 @Composable
@@ -43,7 +43,7 @@ fun TopBarIconButton(
         ) {
             Icon(
                 painter = painterResource(icon),
-                contentDescription = null,
+                contentDescription = if (icon == R.drawable.pencil) "Редактировать профиль" else "Настройки",
                 modifier = Modifier
                     .size(16.dp),
                 tint = colors.textPrimary.copy(alpha = 0.8f)
@@ -53,10 +53,10 @@ fun TopBarIconButton(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Профиль", locale = "ru", widthDp = 360)
 @Composable
 private fun TopBarIconButtonPreview() {
-    YumeTheme {
+    YumePreview {
         Row(
             horizontalArrangement = Arrangement.spacedBy(20.dp)
         ) {

@@ -1,5 +1,9 @@
 package com.dmitry.yume.data.repository
 
+import com.dmitry.yume.domain.models.SessionState
+import com.dmitry.yume.domain.models.User
+import kotlinx.coroutines.flow.MutableStateFlow
+import com.dmitry.yume.domain.models.WatchStatus
 import androidx.paging.PagingSource
 import com.dmitry.yume.data.api.AnimeApi
 import com.dmitry.yume.data.api.MeApi
@@ -30,6 +34,26 @@ import org.junit.Test
 import java.io.IOException
 
 class RepositoryFailureTest {
+    private val user = User(1, "test@example.org", true, "user", "User", null, false)
+    private val sessions = MutableStateFlow<SessionState>(SessionState.Authenticated(user, 1L))
+
+    @Test fun `logout and delayed responses cannot leak scores into another session`() = runTest {
+        val api = FakeMeApi {}
+        val repository = MeRepositoryImpl(api, sessions)
+        api.scoreResponse = { id, score -> StatusResponse(id, "planned", true, score.score, null) }
+        repository.putScore(1, 9)
+        assertEquals(9, repository.libraryUpdates.first()[1]?.score)
+        sessions.value = SessionState.Guest
+        assertTrue(repository.libraryUpdates.first().isEmpty())
+        sessions.value = SessionState.Authenticated(user.copy(id = 2), 2L)
+        api.scoreResponse = { id, score ->
+            sessions.value = SessionState.Authenticated(user, 3L)
+            StatusResponse(id, "planned", true, score.score, null)
+        }
+        repository.putScore(2, 8)
+        assertTrue(repository.libraryUpdates.first().isEmpty())
+    }
+
 
     @Test
     fun `paging source creates keys for first page`() = runTest {
@@ -122,7 +146,7 @@ class RepositoryFailureTest {
 
     @Test
     fun `put progress returns error instead of swallowing it`() = runTest {
-        val repository = MeRepositoryImpl(FakeMeApi { throw JsonDataException("bad response") })
+        val repository = MeRepositoryImpl(FakeMeApi { throw JsonDataException("bad response") }, sessions)
 
         val result = repository.putProgress(progress())
 
@@ -131,14 +155,14 @@ class RepositoryFailureTest {
 
     @Test(expected = CancellationException::class)
     fun `put progress rethrows cancellation`() = runTest {
-        val repository = MeRepositoryImpl(FakeMeApi { throw CancellationException("cancelled") })
+        val repository = MeRepositoryImpl(FakeMeApi { throw CancellationException("cancelled") }, sessions)
 
         repository.putProgress(progress())
     }
 
     @Test fun `clear progress removes continue card by anime id`() = runTest {
         val api = FakeMeApi {}
-        val repository = MeRepositoryImpl(api)
+        val repository = MeRepositoryImpl(api, sessions)
 
         val result = repository.clearProgress(59970)
 
@@ -156,7 +180,7 @@ class RepositoryFailureTest {
                 )
             )
         }
-        val repository = MeRepositoryImpl(api)
+        val repository = MeRepositoryImpl(api, sessions)
 
         val result = repository.clearAllProgress()
 
@@ -166,12 +190,12 @@ class RepositoryFailureTest {
 
     @Test fun `score success publishes complete personal state and deletion clears it`() = runTest {
         val api = FakeMeApi {}
-        api.scoreResponse = { id, score -> StatusResponse(id, "в планах", true, score.score, "review") }
-        val repository = MeRepositoryImpl(api)
+        api.scoreResponse = { id, score -> StatusResponse(id, "planned", true, score.score, "review") }
+        val repository = MeRepositoryImpl(api, sessions)
         assertTrue(repository.putScore(1, 9) is StatusResult.Success)
         val personal = repository.libraryUpdates.first().getValue(1)
         assertEquals(9, personal.score)
-        assertEquals("в планах", personal.status)
+        assertEquals(WatchStatus.Planned, personal.watchStatus)
         assertEquals(true, personal.favorite)
         assertEquals("review", personal.review)
         repository.putScore(1, null)
@@ -185,7 +209,7 @@ class RepositoryFailureTest {
     fun `score save rethrows cancellation`() = runTest {
         val api = FakeMeApi {}
         api.scoreResponse = { _, _ -> throw CancellationException("cancelled") }
-        MeRepositoryImpl(api).putScore(1, 8)
+        MeRepositoryImpl(api, sessions).putScore(1, 8)
     }
 
     private fun progress() = Progress(
@@ -210,7 +234,6 @@ class RepositoryFailureTest {
         var progressResponse: suspend () -> ProgressResponse = { error("not used") }
         val deletedContinueIds = mutableListOf<Int>()
         override suspend fun putProgress(progressRequest: ProgressRequest) = putProgressBlock()
-        override suspend fun getProfileLists(): com.dmitry.yume.data.response.ProfileListsResponse = error("not used")
         override suspend fun getStats(): com.dmitry.yume.data.response.UserStatsResponse = error("not used")
         override suspend fun getProgress(): ProgressResponse = progressResponse()
         override suspend fun getProgressById(id: Int): ProgressItemResponse = error("not used")

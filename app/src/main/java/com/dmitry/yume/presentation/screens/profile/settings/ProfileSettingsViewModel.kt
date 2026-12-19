@@ -5,19 +5,16 @@ import androidx.lifecycle.viewModelScope
 import com.dmitry.yume.domain.models.AppError
 import com.dmitry.yume.domain.models.SessionState
 import com.dmitry.yume.domain.repository.AuthRepository
-import com.dmitry.yume.domain.repository.MeRepository
 import com.dmitry.yume.domain.repository.OperationResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class ProfileSettingsViewModel @Inject constructor(
     private val authRepository: AuthRepository,
-    private val meRepository: MeRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow<ProfileSettingsViewState>(ProfileSettingsViewState.Loading)
     val state = _state.asStateFlow()
@@ -48,25 +45,19 @@ class ProfileSettingsViewModel @Inject constructor(
         }
     }
 
-    fun logout() {
-        viewModelScope.launch {
-            when (val result = authRepository.logout()) {
-                OperationResult.Success -> Unit
-                is OperationResult.Error -> {
-                    // Показать result.message пользователю.
-                }
-            }
-        }
-    }
+    private val _error = MutableStateFlow<String?>(null)
+    val error = _error.asStateFlow()
+    private var logoutJob: kotlinx.coroutines.Job? = null
 
-    fun logoutAll() {
-        viewModelScope.launch {
-            when (val result = authRepository.logoutAll()) {
-                OperationResult.Success -> Unit
-                is OperationResult.Error -> {
-                    // Показать result.message пользователю.
-                }
-            }
+    fun logout() = signOut(all = false)
+    fun logoutAll() = signOut(all = true)
+
+    private fun signOut(all: Boolean) {
+        if (logoutJob?.isActive == true) return
+        logoutJob = viewModelScope.launch {
+            _error.value = null
+            val result = if (all) authRepository.logoutAll() else authRepository.logout()
+            if (result is OperationResult.Error) _error.value = result.message
         }
     }
 }

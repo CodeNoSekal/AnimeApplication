@@ -17,22 +17,13 @@ fun PairBlock(
         modifier = Modifier,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        SectionCard(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            section = sections[1],
-            size = SectionCardSize.Small,
-            onSectionClick = onSectionClick
-        )
-
-        SectionCard(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            section = sections[2],
-            size = SectionCardSize.Small,
-            onSectionClick = onSectionClick
-        )
+        sections.forEach { section ->
+            SectionCard(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                section = section,
+                size = SectionCardSize.Small,
+                onSectionClick = onSectionClick
+            )
+        }
     }
 }

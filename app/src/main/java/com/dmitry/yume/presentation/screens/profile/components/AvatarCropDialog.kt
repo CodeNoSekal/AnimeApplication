@@ -83,7 +83,7 @@ fun AvatarCropDialog(
                                 }
                                 setOnCropImageCompleteListener { _, result ->
                                     isCropping = false
-                                    val bitmap = result.bitmap
+                                    val bitmap = result.bitmap ?: result.getBitmap(context)
                                     if (result.error != null || bitmap == null) {
                                         onError(result.error?.localizedMessage ?: "Не удалось обрезать изображение")
                                     } else {

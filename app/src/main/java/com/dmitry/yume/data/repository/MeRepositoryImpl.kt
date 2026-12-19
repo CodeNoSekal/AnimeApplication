@@ -1,5 +1,6 @@
 package com.dmitry.yume.data.repository
 
+import com.dmitry.yume.domain.models.WatchStatus
 import android.util.Log
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
@@ -24,18 +25,42 @@ import com.dmitry.yume.domain.repository.StatusResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import com.dmitry.yume.data.authorization.AuthSessionManager
+import com.dmitry.yume.domain.models.SessionState
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import retrofit2.HttpException
 import java.util.concurrent.CopyOnWriteArraySet
 import javax.inject.Inject
 
-class MeRepositoryImpl @Inject constructor(
+class MeRepositoryImpl internal constructor(
     private val meApi: MeApi,
+    private val sessions: StateFlow<SessionState>,
 ) : MeRepository {
+    @Inject constructor(api: MeApi, manager: AuthSessionManager) : this(api, manager.sessionState)
 
-    private val _libraryUpdates = MutableStateFlow<Map<Int, Status>>(emptyMap())
-    override val libraryUpdates = _libraryUpdates.asStateFlow()
+    private data class LibraryCache(
+        val generation: Long? = null,
+        val items: Map<Int, Status> = emptyMap()
+    )
+
+    private val cache = MutableStateFlow(LibraryCache())
+    private val SessionState.generationId get() = (this as? SessionState.Authenticated)?.generation
+
+    override val libraryUpdates = combine(sessions, cache) { session, data ->
+        if (data.generation != null && data.generation == session.generationId) data.items
+        else emptyMap()
+    }
+
+    private fun publish(generation: Long?, status: Status) {
+        cache.update { current ->
+            // A request can finish after logout or a switch to another account.
+            if (generation == null || generation != sessions.value.generationId) return@update current
+            val items = if (current.generation == generation) current.items else emptyMap()
+            LibraryCache(generation, items + (status.animeId to status))
+        }
+    }
 
     private val librarySources = CopyOnWriteArraySet<AnimePagingSource>()
 
@@ -112,12 +137,13 @@ class MeRepositoryImpl @Inject constructor(
         }
 
     override suspend fun getStatus(id: Int): StatusResult {
+        val generation = sessions.value.generationId
         try {
             val result = meApi.getStatus(id)
 
             val updated = result.toDomain()
 
-            _libraryUpdates.update { it + (updated.animeId to updated) }
+            publish(generation, updated)
 
             return StatusResult.Success(updated)
 
@@ -130,13 +156,14 @@ class MeRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun putStatus(id: Int, status: String?): StatusResult {
+    override suspend fun putStatus(id: Int, status: WatchStatus?): StatusResult {
+        val generation = sessions.value.generationId
         try {
-            val result = meApi.putStatus(id, StatusRequest(status))
+            val result = meApi.putStatus(id, StatusRequest(status?.raw))
 
             val updated = result.toDomain()
 
-            _libraryUpdates.update { it + (updated.animeId to updated) }
+            publish(generation, updated)
             invalidateLibrarySources()
 
             return StatusResult.Success(updated)
@@ -151,12 +178,13 @@ class MeRepositoryImpl @Inject constructor(
     }
 
     override suspend fun putFavorite(id: Int, favorite: Boolean): StatusResult {
+        val generation = sessions.value.generationId
         try {
             val result = meApi.putFavorite(id, FavoriteRequest(favorite))
 
             val updated = result.toDomain()
 
-            _libraryUpdates.update { it + (updated.animeId to updated) }
+            publish(generation, updated)
             invalidateLibrarySources()
 
             return StatusResult.Success(updated)
@@ -171,9 +199,10 @@ class MeRepositoryImpl @Inject constructor(
     }
 
     override suspend fun putScore(id: Int, score: Int?): StatusResult {
+        val generation = sessions.value.generationId
         return try {
             val updated = meApi.putScore(id, ScoreRequest(score)).toDomain()
-            _libraryUpdates.update { it + (updated.animeId to updated) }
+            publish(generation, updated)
             invalidateLibrarySources()
             StatusResult.Success(updated)
         } catch (e: CancellationException) {
@@ -184,7 +213,7 @@ class MeRepositoryImpl @Inject constructor(
     }
 
     override fun getAnimeListByStatus(
-        status: String,
+        status: WatchStatus,
         q: String?
     ): Flow<PagingData<Anime>> {
         return Pager(
@@ -196,7 +225,7 @@ class MeRepositoryImpl @Inject constructor(
                 track(AnimePagingSource(loadPage = { page ->
                     meApi.getAnimeListByStatus(
                         page = page,
-                        status = status,
+                        status = status.raw,
                         q = q
                     )
                 }))

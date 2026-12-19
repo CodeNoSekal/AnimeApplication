@@ -15,11 +15,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,14 +27,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.dmitry.yume.domain.models.ProgressItemData
-import com.dmitry.yume.presentation.ui.theme.YumeType
-import androidx.compose.ui.text.font.FontWeight
 import com.dmitry.yume.R
+import com.dmitry.yume.domain.models.ProgressItemData
+import com.dmitry.yume.presentation.preview.PreviewData
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
+import com.dmitry.yume.presentation.ui.theme.YumeType
 
 @Composable
 fun ProgressItemCard(
@@ -114,7 +117,9 @@ fun ProgressItemCard(
                                     .height(4.5.dp)
                                     .clip(RoundedCornerShape(4.5.dp))
                                     .background(color = colors.accent)
-                                    .fillMaxWidth((data.positionMs.toDouble() / data.durationMs).toFloat())
+                                    .fillMaxWidth(if (data.durationMs > 0)
+                                        (data.positionMs.toFloat() / data.durationMs).coerceIn(0f, 1f)
+                                    else 0f)
                             )
                         }
 
@@ -148,5 +153,13 @@ fun ProgressItemCard(
                 )
             }
         }
+    }
+}
+
+@Preview(group = "Главная", locale = "ru", widthDp = 360)
+@Composable
+private fun ProgressCardPreview() {
+    YumePreview {
+        ProgressItemCard(data = PreviewData.progress.items.first(), onPlayClick = {})
     }
 }

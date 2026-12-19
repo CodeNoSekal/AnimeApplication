@@ -1,11 +1,9 @@
 package com.dmitry.yume.presentation.screens.profile
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dmitry.yume.domain.models.AppError
 import com.dmitry.yume.domain.models.SessionState
-import com.dmitry.yume.domain.models.User
 import com.dmitry.yume.domain.models.UserStats
 import com.dmitry.yume.domain.repository.AuthRepository
 import com.dmitry.yume.domain.usecase.LoadProfileResult
@@ -16,11 +14,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -162,6 +158,9 @@ class ProfileViewModel @Inject constructor(
 
         }
     }
+
+    val hasAccount: Boolean
+        get() = authRepository.sessionState.value is SessionState.Authenticated
 
     fun refresh() {
         when (authRepository.sessionState.value) {

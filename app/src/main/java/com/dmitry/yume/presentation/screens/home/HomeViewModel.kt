@@ -16,9 +16,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
@@ -38,9 +36,9 @@ class HomeViewModel @Inject constructor(
             (_progressState.value as? ProgressViewState.Success)?.progress ?: return
         if (previousProgress.items.none { it.animeId == animeId }) return
 
+        progressJob?.cancel()
+        _progressActionState.value = ProgressActionState(removingAnimeId = animeId)
         viewModelScope.launch {
-            _progressActionState.value = ProgressActionState(removingAnimeId = animeId)
-
             when (val result = meRepository.clearProgress(animeId)) {
                 OperationResult.Success -> {
                     _progressActionState.value = ProgressActionState()
@@ -51,7 +49,6 @@ class HomeViewModel @Inject constructor(
                     )
                 }
                 is OperationResult.Error -> {
-                    _progressState.value = ProgressViewState.Success(previousProgress)
                     _progressActionState.value = ProgressActionState(error = result.message)
                 }
             }
@@ -65,9 +62,9 @@ class HomeViewModel @Inject constructor(
             (_progressState.value as? ProgressViewState.Success)?.progress ?: return
         if (previousProgress.items.isEmpty()) return
 
+        progressJob?.cancel()
+        _progressActionState.value = ProgressActionState(isClearingAll = true)
         viewModelScope.launch {
-            _progressActionState.value = ProgressActionState(isClearingAll = true)
-
             when (val result = meRepository.clearAllProgress()) {
                 OperationResult.Success -> {
                     _progressActionState.value = ProgressActionState()
@@ -77,7 +74,6 @@ class HomeViewModel @Inject constructor(
                     )
                 }
                 is OperationResult.Error -> {
-                    _progressState.value = ProgressViewState.Success(previousProgress)
                     _progressActionState.value = ProgressActionState(error = result.message)
                 }
             }
@@ -96,7 +92,7 @@ class HomeViewModel @Inject constructor(
             val updatedIndex = loaded.homeData.ranking.map { anime ->
                 updates[anime.id]?.let { update ->
                     anime.copy(
-                        myStatus = update.status,
+                        watchStatus = update.watchStatus,
                         myScore = update.score,
                         favorite = update.favorite
                     )
@@ -136,27 +132,11 @@ class HomeViewModel @Inject constructor(
             }
         }
 
-        if (progressJob?.isActive != true) {
-            progressJob = viewModelScope.launch {
-                if (_progressState.value !is ProgressViewState.Success) {
-                    _progressState.value = ProgressViewState.Loading
-                }
-                when (val result = meRepository.getProgress()) {
-                    is ProgressResult.Success -> {
-                        _progressState.value = ProgressViewState.Success(result.progress)
-                    }
-                    is ProgressResult.Error -> {
-                        if (_progressState.value !is ProgressViewState.Success) {
-                            _progressState.value = ProgressViewState.Error(result.message)
-                        }
-                    }
-                }
-            }
-        }
+        updateProgress()
     }
 
     fun updateProgress() {
-        if (progressJob?.isActive != true) {
+        if (!_progressActionState.value.isBusy && progressJob?.isActive != true) {
             progressJob = viewModelScope.launch {
                 if (_progressState.value !is ProgressViewState.Success) {
                     _progressState.value = ProgressViewState.Loading

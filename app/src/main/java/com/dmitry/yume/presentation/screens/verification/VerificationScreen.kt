@@ -22,8 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,8 +30,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dmitry.yume.R
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.auth.components.YumeTextField
 
 @Composable
@@ -55,6 +57,21 @@ fun VerificationScreen(
         viewModel.requestCode()
     }
 
+    VerificationContent(
+        state = state,
+        onCodeChange = viewModel::onCodeChange,
+        onSubmit = viewModel::submit,
+        onRequestCode = viewModel::requestCode,
+    )
+}
+
+@Composable
+private fun VerificationContent(
+    state: VerificationViewState,
+    onCodeChange: (String) -> Unit,
+    onSubmit: () -> Unit,
+    onRequestCode: () -> Unit,
+) {
     Box(
         Modifier
             .fillMaxSize()
@@ -94,7 +111,7 @@ fun VerificationScreen(
             Spacer(Modifier.height(32.dp))
 
             YumeTextField(
-                value = state.code, onValueChange = viewModel::onCodeChange,
+                value = state.code, onValueChange = onCodeChange,
                 placeholder = "Код", leadingIcon = R.drawable.key_24,
                 keyboardType = KeyboardType.NumberPassword,
                 isError = state.codeError != null, errorText = state.codeError
@@ -109,7 +126,7 @@ fun VerificationScreen(
 
             Spacer(Modifier.height(20.dp))
             Button(
-                onClick = viewModel::submit,
+                onClick = onSubmit,
                 enabled = state.submitEnabled,
                 modifier = Modifier.fillMaxWidth().height(54.dp),
                 shape = RoundedCornerShape(14.dp),
@@ -133,10 +150,23 @@ fun VerificationScreen(
                 Text("Прислать повторно",
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.clickable { viewModel.requestCode() }
+                    modifier = Modifier.clickable { onRequestCode() }
                 )
             }
 
         }
+    }
+}
+
+@Preview(group = "Авторизация", locale = "ru", widthDp = 360, heightDp = 800)
+@Composable
+private fun VerificationPreview() {
+    YumePreview {
+        VerificationContent(
+            state = VerificationViewState(code = "1234", codeError = "Неверный код"),
+            onCodeChange = {},
+            onSubmit = {},
+            onRequestCode = {},
+        )
     }
 }

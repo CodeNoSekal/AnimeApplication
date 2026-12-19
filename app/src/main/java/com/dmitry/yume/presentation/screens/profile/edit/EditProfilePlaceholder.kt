@@ -15,8 +15,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.presentation.components.SkeletonBlock
+import com.dmitry.yume.presentation.preview.YumePreview
 
 @Composable
 internal fun EditProfilePlaceholder() {
@@ -37,5 +39,13 @@ internal fun EditProfilePlaceholder() {
         SkeletonBlock(Modifier.fillMaxWidth().height(52.dp), cornerRadius = 12.dp)
         SkeletonBlock(Modifier.fillMaxWidth(0.6f).height(12.dp), subdued = true)
         SkeletonBlock(Modifier.fillMaxWidth().height(48.dp), cornerRadius = 12.dp)
+    }
+}
+
+@Preview(group = "Профиль", locale = "ru", widthDp = 360, heightDp = 800)
+@Composable
+private fun EditProfileLoadingPreview() {
+    YumePreview {
+        EditProfilePlaceholder()
     }
 }

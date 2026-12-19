@@ -15,12 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.domain.models.User
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.profile.ProfilePreviewData
 import com.dmitry.yume.presentation.screens.profile.components.Glowing
 import com.dmitry.yume.presentation.screens.profile.main.components.ProfileActionsTopBar
 import com.dmitry.yume.presentation.screens.profile.main.components.VerificationCard
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 
 @Composable
 fun UnverifiedProfileContent(
@@ -74,19 +73,17 @@ fun UnverifiedProfileContent(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Профиль", locale = "ru", widthDp = 360)
 @Composable
-private fun ProfileContentPreview() {
-    YumeTheme {
-        PreviewImages {
-            UnverifiedProfileContent(
-                user = ProfilePreviewData.user,
-                onEditClick = {},
-                onSettingsClick = {},
-                onVerificationClick = {},
-                onRefresh = { },
-                isRefreshing = false,
-            )
-        }
+private fun UnverifiedProfilePreview() {
+    YumePreview {
+        UnverifiedProfileContent(
+            user = ProfilePreviewData.user,
+            onEditClick = {},
+            onSettingsClick = {},
+            onVerificationClick = {},
+            onRefresh = { },
+            isRefreshing = false,
+        )
     }
 }

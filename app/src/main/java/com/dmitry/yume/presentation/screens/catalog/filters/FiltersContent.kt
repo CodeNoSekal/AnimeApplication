@@ -24,21 +24,22 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.R
+import com.dmitry.yume.domain.models.WatchStatus
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.catalog.AnimeKind
-import com.dmitry.yume.presentation.screens.catalog.Collection
 import com.dmitry.yume.presentation.screens.catalog.FilterOptions
 import com.dmitry.yume.presentation.screens.catalog.ReleaseStatus
 import com.dmitry.yume.presentation.screens.catalog.filters.components.DoubleCheckState
 import com.dmitry.yume.presentation.screens.catalog.filters.components.DoubleCheckbox
-import com.dmitry.yume.presentation.screens.catalog.filters.components.TripleCheckState
-import com.dmitry.yume.presentation.screens.catalog.filters.parts.CheckboxPart
 import com.dmitry.yume.presentation.screens.catalog.filters.components.FiltersBottomBar
 import com.dmitry.yume.presentation.screens.catalog.filters.components.FiltersTopBar
+import com.dmitry.yume.presentation.screens.catalog.filters.components.TripleCheckState
 import com.dmitry.yume.presentation.screens.catalog.filters.components.TripleCheckbox
+import com.dmitry.yume.presentation.screens.catalog.filters.parts.CheckboxPart
 import com.dmitry.yume.presentation.screens.catalog.filters.parts.RatingPart
 import com.dmitry.yume.presentation.screens.catalog.filters.parts.YearPart
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 import com.dmitry.yume.presentation.ui.theme.YumeType
+import com.dmitry.yume.presentation.ui.theme.label
 
 @Composable
 fun FiltersContent(
@@ -49,7 +50,7 @@ fun FiltersContent(
     filters: FilterOptions,
     onKindClick: (AnimeKind) -> Unit,
     onStatusClick: (ReleaseStatus) -> Unit,
-    onCollectionClick: (Collection) -> Unit,
+    onCollectionClick: (WatchStatus) -> Unit,
 ) {
     val scrollState = rememberScrollState()
     val interactionSource = remember { MutableInteractionSource() }
@@ -153,9 +154,9 @@ fun FiltersContent(
             )
             CheckboxPart(
                 title = "Списки",
-                items = Collection.entries,
+                items = WatchStatus.entries,
                 labelOf = { parameter ->
-                    parameter.title
+                    parameter.label()
                 },
                 onItemClick = { parameter ->
                     onCollectionClick(parameter)
@@ -177,19 +178,22 @@ fun FiltersContent(
     }
 }
 
-@Preview(
-    showBackground = true,
-    backgroundColor = 0xFF14131A,
-)
+@Preview(group = "Каталог", locale = "ru", widthDp = 360, heightDp = 800)
 @Composable
 private fun FiltersContentPreview() {
-    YumeTheme {
+    YumePreview {
         FiltersContent(
             onBackClick = {},
             onGenresClick = {},
             onDropClick = {},
             onApplyClick = {},
-            filters = FilterOptions(),
+            filters = FilterOptions(
+                genres = setOf(1, 3),
+                kinds = setOf(AnimeKind.Tv),
+                statuses = setOf(ReleaseStatus.Ongoing),
+                collections = setOf(WatchStatus.Watching),
+                excludeCollections = setOf(WatchStatus.Dropped),
+            ),
             onKindClick = {},
             onStatusClick = {},
             onCollectionClick = {}

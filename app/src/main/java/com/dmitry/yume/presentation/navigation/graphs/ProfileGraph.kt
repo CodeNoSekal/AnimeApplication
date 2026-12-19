@@ -27,7 +27,7 @@ fun NavGraphBuilder.profileGraph(navController: NavController, showMessage: (Int
                     }
                 },
                 onRegistrationClick = {
-                    navController.navigate(Destinations.AUTH_GRAPH) {
+                    navController.navigate(Destinations.REGISTER) {
                         launchSingleTop = true
                     }
                 },

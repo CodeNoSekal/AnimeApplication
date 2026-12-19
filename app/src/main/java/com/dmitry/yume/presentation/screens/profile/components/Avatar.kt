@@ -11,13 +11,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.dmitry.yume.R
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.profile.ProfilePreviewData
 import com.dmitry.yume.presentation.screens.profile.main.ProfileContent
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 
 @Composable
@@ -38,6 +39,8 @@ fun Avatar(
         AsyncImage(
             model = avatarUrl,
             contentDescription = "Аватар",
+            fallback = painterResource(R.drawable.user_24),
+            error = painterResource(R.drawable.user_24),
             modifier = Modifier
                 .fillMaxSize(),
             contentScale = ContentScale.Crop,
@@ -52,19 +55,17 @@ fun Avatar(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Профиль", locale = "ru", widthDp = 360)
 @Composable
-private fun ProfileContentPreview() {
-    YumeTheme {
-        PreviewImages {
-            ProfileContent(
-                userStats = ProfilePreviewData.userStats,
-                onEditClick = {},
-                onSettingsClick = {},
-                onRefresh = { },
-                isRefreshing = false,
-                user = ProfilePreviewData.user,
-            )
-        }
+private fun AvatarPreview() {
+    YumePreview {
+        ProfileContent(
+            userStats = ProfilePreviewData.userStats,
+            onEditClick = {},
+            onSettingsClick = {},
+            onRefresh = { },
+            isRefreshing = false,
+            user = ProfilePreviewData.user,
+        )
     }
 }

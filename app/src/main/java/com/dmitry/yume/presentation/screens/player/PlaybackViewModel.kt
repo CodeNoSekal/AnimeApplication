@@ -173,7 +173,9 @@ class PlaybackViewModel @Inject constructor(
 
 
 
-    fun selectEpisode(targetEpisode: Int){
+    fun selectEpisode(targetEpisode: Int) {
+        val catalog = (_catalogState.value as? PlaybackCatalogState.Success)?.playbackCatalog ?: return
+        if (catalog.episodes.none { it.number == targetEpisode && it.isPlayable }) return
         if (_playbackState.value.selectedEpisodeNumber != targetEpisode) {
             applyPlaybackChange(
                 _playbackState.value.toPlaybackPreference().copy(
@@ -243,6 +245,7 @@ class PlaybackViewModel @Inject constructor(
 
                 _playbackState.value =
                     playback.toPlaybackViewState().copy(
+                        selectedQuality = playbackPreference?.quality ?: _playbackState.value.selectedQuality,
                         stage = PlaybackStage.ResolvingStream
                     )
 
@@ -254,25 +257,17 @@ class PlaybackViewModel @Inject constructor(
         }
     }
 
-    fun nextEpisode() = moveEpisode(1)
+    fun nextEpisode() = moveEpisode(forward = true)
 
-    fun previousEpisode() = moveEpisode(-1)
+    fun previousEpisode() = moveEpisode(forward = false)
 
-    private fun moveEpisode(offset: Int) {
+    private fun moveEpisode(forward: Boolean) {
         val playbackCatalog =
             (_catalogState.value as? PlaybackCatalogState.Success)?.playbackCatalog ?: return
 
-        val currentEpisode = _playbackState.value.selectedEpisodeNumber
-        val currentIndex = playbackCatalog.episodes.indexOfFirst {
-            it.number == currentEpisode
-        }
-
-        if (currentIndex == -1) return
-
-        val targetEpisode =
-            playbackCatalog.episodes.getOrNull(currentIndex + offset) ?: return
-
-        selectEpisode(targetEpisode.number)
+        val navigation = playbackCatalog.navigationFor(_playbackState.value.selectedEpisodeNumber)
+        val target = if (forward) navigation.nextEpisodeId else navigation.previousEpisodeId
+        target?.let(::selectEpisode)
     }
 
     fun saveProgress(playbackContext: PlaybackContext, positionMs: Long, durationMs: Long) {

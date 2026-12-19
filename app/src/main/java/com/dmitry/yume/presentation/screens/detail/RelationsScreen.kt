@@ -11,8 +11,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.domain.models.Anime
+import com.dmitry.yume.presentation.preview.PreviewData
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.detail.components.RelationItem
 
 @Composable
@@ -41,5 +44,18 @@ internal fun RelationsScreen(
                 RelationItem(item, currentTitleId, onItemClick)
             }
         }
+    }
+}
+
+@Preview(group = "Тайтл", locale = "ru", widthDp = 360, heightDp = 800)
+@Composable
+private fun RelationsPreview() {
+    YumePreview {
+        RelationsScreen(
+            items = PreviewData.listCards,
+            currentTitleId = PreviewData.detail.id,
+            onBackClick = {},
+            onItemClick = {},
+        )
     }
 }

@@ -132,8 +132,14 @@ fun PlaybackScreen(
         isLandscape = isLandscape,
         hasPreviousEpisode = navigation.previousEpisodeId != null,
         hasNextEpisode = navigation.nextEpisodeId != null,
-        onPreviousEpisodeClick = onPreviousEpisodeClick,
-        onNextEpisodeClick = onNextEpisodeClick,
+        onPreviousEpisodeClick = {
+            controller.player.pause()
+            onPreviousEpisodeClick()
+        },
+        onNextEpisodeClick = {
+            controller.player.pause()
+            onNextEpisodeClick()
+        },
         onEpisodePickerClick = {
             showEpisodesSheet = true
         },
@@ -188,6 +194,7 @@ fun PlaybackScreen(
         }
         ?.sources
         .orEmpty()
+        .filter { it.voiceovers.isNotEmpty() }
 
     if (showVoiceoversSheet) {
         ModalBottomSheet(

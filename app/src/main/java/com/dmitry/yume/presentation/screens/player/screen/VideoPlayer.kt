@@ -23,8 +23,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,27 +48,29 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.media3.common.Player
+import androidx.core.net.toUri
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.SeekParameters
+import androidx.media3.ui.compose.material3.Player as Media3Player
 import androidx.media3.ui.compose.state.rememberProgressStateWithTickInterval
 import com.dmitry.yume.R
 import com.dmitry.yume.domain.format.formatTime
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.player.PlaybackStage
 import com.dmitry.yume.presentation.screens.player.PlaybackViewState
 import com.dmitry.yume.presentation.ui.theme.YumeTheme
+import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
-import androidx.media3.ui.compose.material3.Player as Media3Player
-import androidx.core.net.toUri
-import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 
 
 private enum class SeekSide {
@@ -102,6 +104,8 @@ fun VideoPlayer(
     onSaveProgress: () -> Unit,
     onRefreshStream: () -> Unit,
     onBackClick: () -> Unit,
+    hasPreviousEpisode: Boolean,
+    hasNextEpisode: Boolean,
     onPreviousEpisodeClick: () -> Unit,
     onNextEpisodeClick: () -> Unit,
 ) {
@@ -559,6 +563,7 @@ fun VideoPlayer(
                             if (isLandscape) {
                                 IconButton(
                                     interactionSource = previousInteractionSource,
+                                    enabled = hasPreviousEpisode,
                                     onClick = {
                                         showControls()
                                         onPreviousEpisodeClick()
@@ -566,7 +571,7 @@ fun VideoPlayer(
                                 ) {
                                     Icon(
                                         painterResource(R.drawable.step_backward),
-                                        contentDescription = "seek back 10",
+                                        contentDescription = "Предыдущая серия",
                                         modifier = Modifier.size(sideIconSize)
                                     )
                                 }
@@ -653,6 +658,7 @@ fun VideoPlayer(
                             if (isLandscape) {
                                 IconButton(
                                     interactionSource = nextInteractionSource,
+                                    enabled = hasNextEpisode,
                                     onClick = {
                                         showControls()
                                         onNextEpisodeClick()
@@ -660,7 +666,7 @@ fun VideoPlayer(
                                 ) {
                                     Icon(
                                         painterResource(R.drawable.step_forward),
-                                        contentDescription = "seek forward 10",
+                                        contentDescription = "Следующая серия",
                                         modifier = Modifier.size(sideIconSize)
                                     )
                                 }
@@ -797,37 +803,7 @@ fun VideoPlayer(
         }
 
         if (ready == null) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black),
-                contentAlignment = Alignment.Center,
-            ) {
-                when (val stage = playbackState.stage) {
-                    is PlaybackStage.Error -> {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.padding(horizontal = 24.dp),
-                        ) {
-                            Text(
-                                text = stage.message,
-                                color = Color.White,
-                                style = YumeType.bodyMedium,
-                                textAlign = TextAlign.Center,
-                            )
-                            Button(onClick = onRefreshStream) {
-                                Text("Повторить")
-                            }
-                        }
-                    }
-
-                    else -> CircularProgressIndicator(
-                        color = Color.White,
-                        strokeWidth = 3.dp,
-                    )
-                }
-            }
+            PlaybackPendingContent(playbackState.stage, onRefreshStream)
         }
     }
 }
@@ -847,3 +823,56 @@ private fun PlaybackException.findHttpResponseCode(): Int? {
 
 private fun String.toSafeHost(): String? =
     runCatching { this.toUri().host }.getOrNull()
+
+@Composable
+internal fun PlaybackPendingContent(stage: PlaybackStage, onRefreshStream: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black),
+        contentAlignment = Alignment.Center,
+    ) {
+        when (stage) {
+            is PlaybackStage.Error -> {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.padding(horizontal = 24.dp),
+                ) {
+                    Text(
+                        text = stage.message,
+                        color = Color.White,
+                        style = YumeType.bodyMedium,
+                        textAlign = TextAlign.Center,
+                    )
+                    Button(onClick = onRefreshStream) {
+                        Text("Повторить")
+                    }
+                }
+            }
+            else -> CircularProgressIndicator(
+                color = Color.White,
+                strokeWidth = 3.dp,
+            )
+        }
+    }
+}
+
+@Preview(group = "Плеер", locale = "ru", widthDp = 360, heightDp = 202)
+@Composable
+private fun PlaybackLoadingPreview() {
+    YumePreview {
+        PlaybackPendingContent(PlaybackStage.ResolvingStream, onRefreshStream = {})
+    }
+}
+
+@Preview(group = "Плеер", locale = "ru", widthDp = 360, heightDp = 202)
+@Composable
+private fun PlaybackErrorPreview() {
+    YumePreview {
+        PlaybackPendingContent(
+            stage = PlaybackStage.Error("Не удалось загрузить видео"),
+            onRefreshStream = {},
+        )
+    }
+}

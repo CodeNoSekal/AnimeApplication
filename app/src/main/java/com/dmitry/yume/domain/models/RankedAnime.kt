@@ -13,7 +13,7 @@ data class RankedAnime(
     val kind: String? = null,
     val isAvailable: Boolean = false,
 
-    val myStatus: String? = null,
+    val watchStatus: WatchStatus? = null,
     val myScore: Int? = null,
     val rank: Int,
 )

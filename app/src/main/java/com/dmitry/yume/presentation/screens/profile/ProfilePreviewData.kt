@@ -1,5 +1,6 @@
 package com.dmitry.yume.presentation.screens.profile
 
+import com.dmitry.yume.domain.models.WatchStatus
 import com.dmitry.yume.domain.models.LibraryStatusItem
 import com.dmitry.yume.domain.models.UserStats
 import com.dmitry.yume.domain.models.ProfileLibrary
@@ -24,10 +25,10 @@ object ProfilePreviewData {
         completed = 79,
         dropped = 6,
         lists = listOf(
-            LibraryStatusItem(key = "watching", title = "Смотрю", count = 9),
-            LibraryStatusItem(key = "planned", title = "В планах", count = 54),
-            LibraryStatusItem(key = "completed", title = "Просмотрено", count = 79),
-            LibraryStatusItem(key = "dropped", title = "Брошено", count = 6),
+            LibraryStatusItem(watchStatus = WatchStatus.Watching, title = "Смотрю", count = 9),
+            LibraryStatusItem(watchStatus = WatchStatus.Planned, title = "В планах", count = 54),
+            LibraryStatusItem(watchStatus = WatchStatus.Completed, title = "Просмотрено", count = 79),
+            LibraryStatusItem(watchStatus = WatchStatus.Dropped, title = "Брошено", count = 6),
         ),
     )
 

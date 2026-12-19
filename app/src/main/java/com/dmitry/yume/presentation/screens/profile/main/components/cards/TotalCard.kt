@@ -21,9 +21,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.R
 import com.dmitry.yume.domain.models.ProfileLibrary
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.profile.ProfilePreviewData
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 import com.dmitry.yume.presentation.ui.theme.statusColor
@@ -68,20 +67,20 @@ fun TotalCard(
 
             if (data.total > 0) {
 
-                val lengthList = data.lists.map { Pair(it, it.count / data.total.toFloat()) }
+                val nonEmptyLists = data.lists.filter { it.count > 0 }
 
                 Row(
                     modifier = Modifier
                         .fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    lengthList.forEach {
+                    nonEmptyLists.forEach {
                         Box(
                             modifier = Modifier
-                                .weight(it.second)
+                                .weight(it.count.toFloat())
                                 .height(6.dp)
                                 .clip(RoundedCornerShape(5.dp))
-                                .background(colors.statusColor(it.first.key).copy(alpha = 0.75f)),
+                                .background(colors.statusColor(it.watchStatus).copy(alpha = 0.75f)),
                         )
                     }
                 }
@@ -90,14 +89,12 @@ fun TotalCard(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Профиль", locale = "ru", widthDp = 360)
 @Composable
-private fun ProfileContentPreview() {
-    YumeTheme {
-        PreviewImages {
-            TotalCard(
-                data = ProfilePreviewData.userStats.library,
-            )
-        }
+private fun TotalCardPreview() {
+    YumePreview {
+        TotalCard(
+            data = ProfilePreviewData.userStats.library,
+        )
     }
 }

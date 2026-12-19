@@ -76,7 +76,7 @@ class DetailViewModelTest {
         runCurrent()
         val personal = (vm.statusState.value as StatusViewState.Success).status
         assertEquals(9, personal.score)
-        assertEquals("в планах", personal.status)
+        assertEquals(WatchStatus.Planned, personal.watchStatus)
         assertTrue(personal.favorite)
         assertFalse(vm.scoreEditor.value.isOpen)
         val anime = (vm.state.value as DetailViewState.Success).animeDetailed
@@ -141,11 +141,11 @@ class DetailViewModelTest {
         val vm = viewModel()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
         runCurrent()
-        repository.libraryUpdates.value = mapOf(1 to repository.personal.copy(score = 10, status = null))
+        repository.libraryUpdates.value = mapOf(1 to repository.personal.copy(score = 10, watchStatus = null))
         runCurrent()
         assertEquals(10, (vm.statusState.value as StatusViewState.Success).status.score)
         val anime = (vm.state.value as DetailViewState.Success).animeDetailed
-        assertNull(anime.status)
+        assertNull(anime.watchStatus)
         assertEquals(10, anime.score)
     }
 
@@ -157,13 +157,17 @@ class DetailViewModelTest {
     ).also(models::add)
 
     private class FakeMeRepository : MeRepository {
-        var personal = Status(1, "в планах", true, null, null)
+        var personal = Status(1, WatchStatus.Planned, true, null, null)
         var scoreCalls = 0
         var favoriteCalls = 0
         var statusCalls = 0
         var scoreResponse: suspend (Int?) -> StatusResult = { StatusResult.Success(personal.copy(score = it)) }
         var favoriteResponse: suspend (Boolean) -> StatusResult = { StatusResult.Success(personal.copy(favorite = it)) }
         override val libraryUpdates = MutableStateFlow(emptyMap<Int, Status>())
+
+        override suspend fun getStats(): UserStatsResult = error("not used")
+        override suspend fun clearProgress(id: Int): OperationResult = error("not used")
+        override suspend fun clearAllProgress(): OperationResult = error("not used")
         private fun publish(result: StatusResult): StatusResult {
             if (result is StatusResult.Success) {
                 personal = result.status
@@ -180,14 +184,14 @@ class DetailViewModelTest {
             favoriteCalls++
             return publish(favoriteResponse(favorite))
         }
-        override suspend fun putStatus(id: Int, status: String?): StatusResult {
+        override suspend fun putStatus(id: Int, status: WatchStatus?): StatusResult {
             statusCalls++
-            return publish(StatusResult.Success(personal.copy(status = status)))
+            return publish(StatusResult.Success(personal.copy(watchStatus = status)))
         }
         override suspend fun putProgress(progress: Progress): OperationResult = error("not used")
         override suspend fun getProgress(): ProgressResult = error("not used")
         override suspend fun getProgressById(id: Int): CurrentProgressResult = error("not used")
-        override fun getAnimeListByStatus(status: String, q: String?): Flow<PagingData<Anime>> = emptyFlow()
+        override fun getAnimeListByStatus(status: WatchStatus, q: String?): Flow<PagingData<Anime>> = emptyFlow()
         override fun getAnimeListByFavorite(q: String?): Flow<PagingData<Anime>> = emptyFlow()
     }
 
@@ -197,9 +201,9 @@ class DetailViewModelTest {
         override suspend fun getAnimeById(id: Int): AnimeDetailResult = AnimeDetailResult.Success(
             AnimeDetailed(
                 id, "Title", null, null, 2026, 8.0,
-                status = "в планах", isAvailable = false, description = null, duration = null,
+                watchStatus = WatchStatus.Planned, isAvailable = false, description = null, duration = null,
                 genres = null, studios = null,
-                relations = listOf(Anime(id, "Title", null, null, 2026, 8.0, favorite = true))
+                relations = listOf(Anime(id, "Title", null, null, 2026, 8.0, favorite = true, kind = "tv", episodes = 12, episodesAvailable = 12, genres = emptyList()))
             )
         )
         override suspend fun getAnimeCount(options: SearchOptions): Int? = null

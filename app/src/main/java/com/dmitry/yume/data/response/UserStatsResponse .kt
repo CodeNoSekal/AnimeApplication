@@ -1,5 +1,6 @@
 package com.dmitry.yume.data.response
 
+import com.dmitry.yume.domain.models.WatchStatus
 import com.dmitry.yume.domain.models.LibraryStatusItem
 import com.dmitry.yume.domain.models.UserStats
 import com.dmitry.yume.domain.models.ProfileLibrary
@@ -22,7 +23,7 @@ data class ProfileWatchResponse(
     @param:Json(name = "watched_hours")
     val watchedHours: Float,
     @param:Json(name = "last_watched_text")
-    val lastWatchedText: String,
+    val lastWatchedText: String? = null,
 )
 
 @JsonClass(generateAdapter = true)
@@ -61,7 +62,7 @@ data class MyGenreResponse(
 fun UserStatsResponse.toDomain() = UserStats(
     watch = ProfileWatch(
         watchedHours = watch.watchedHours.toInt(),
-        lastWatchedText = watch.lastWatchedText
+        lastWatchedText = watch.lastWatchedText.orEmpty()
     ),
     library = ProfileLibrary(
         total = library.total,
@@ -70,6 +71,6 @@ fun UserStatsResponse.toDomain() = UserStats(
         completed = library.completed,
         dropped = library.dropped,
         lists = library.lists.map {
-            LibraryStatusItem(key = it.key, title = it.title, count = it.count) },
+            LibraryStatusItem(watchStatus = WatchStatus.fromRaw(it.key), title = it.title, count = it.count) },
     ),
 )

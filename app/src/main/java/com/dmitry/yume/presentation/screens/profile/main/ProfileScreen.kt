@@ -12,12 +12,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dmitry.yume.domain.models.AppError
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.ErrorScreen
 import com.dmitry.yume.presentation.screens.profile.ProfilePreviewData
 import com.dmitry.yume.presentation.screens.profile.ProfileViewModel
 import com.dmitry.yume.presentation.screens.profile.ProfileViewState
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 
 @Composable
 fun ProfileScreen(
@@ -29,6 +28,19 @@ fun ProfileScreen(
     onSettingsClick: () -> Unit,
 ) {
     val profileState by viewModel.state.collectAsStateWithLifecycle()
+
+    val refreshError = when (val state = profileState) {
+        is ProfileViewState.Content -> state.refreshError
+        is ProfileViewState.Unverified -> state.refreshError
+        else -> null
+    }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(refreshError) {
+        if (refreshError != null) {
+            android.widget.Toast.makeText(context, "Не удалось обновить профиль", android.widget.Toast.LENGTH_SHORT).show()
+            viewModel.dismissRefreshError()
+        }
+    }
 
     AnimatedContent(
         targetState = profileState,
@@ -42,7 +54,7 @@ fun ProfileScreen(
             }
 
             ProfileViewState.Guest -> {
-                GuestContent()
+                GuestContent(onLoginClick, onRegistrationClick)
             }
 
             is ProfileViewState.Unverified -> {
@@ -72,33 +84,36 @@ fun ProfileScreen(
                     AppError.NoConnection -> "Нет подключения" to "Проверьте интернет и попробуйте ещё раз"
                     AppError.NotFound -> "Страница не найдена" to null
                     AppError.Server -> "Сервер недоступен" to "Попробуйте немного позже"
-                    AppError.Unknown -> "Не удалось загрузить домашний экран" to null
+                    AppError.Unknown -> "Не удалось загрузить профиль" to null
                 }
 
-                ErrorScreen(
-                    title = title,
-                    message = message,
-                    onRetry = if (state.error == AppError.NotFound) null else viewModel::refresh,
-                    modifier = Modifier.systemBarsPadding()
-                )
+                androidx.compose.foundation.layout.Box {
+                    ErrorScreen(
+                        title = title, message = message, onRetry = viewModel::refresh,
+                        modifier = Modifier.systemBarsPadding()
+                    )
+                    if (viewModel.hasAccount) {
+                        com.dmitry.yume.presentation.screens.profile.main.components.ProfileActionsTopBar(
+                            onEditClick, onSettingsClick
+                        )
+                    }
+                }
             }
         }
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Профиль", locale = "ru", widthDp = 360, heightDp = 800)
 @Composable
 private fun ProfileScreenPreview() {
-    YumeTheme {
-        PreviewImages {
-            ProfileContent(
-                userStats = ProfilePreviewData.userStats,
-                onEditClick = {},
-                onSettingsClick = {},
-                onRefresh = { },
-                isRefreshing = false,
-                user = ProfilePreviewData.user,
-            )
-        }
+    YumePreview {
+        ProfileContent(
+            userStats = ProfilePreviewData.userStats,
+            onEditClick = {},
+            onSettingsClick = {},
+            onRefresh = { },
+            isRefreshing = false,
+            user = ProfilePreviewData.user,
+        )
     }
 }

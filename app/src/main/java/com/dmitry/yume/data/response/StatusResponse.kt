@@ -1,6 +1,7 @@
 package com.dmitry.yume.data.response
 
 import com.dmitry.yume.domain.models.Status
+import com.dmitry.yume.domain.models.WatchStatus
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 
@@ -8,7 +9,8 @@ import com.squareup.moshi.JsonClass
 data class StatusResponse(
     @param:Json(name = "anime_id")
     val animeId: Int,
-    val status: String? = null,
+    @param:Json(name = "watch_status")
+    val watchStatus: String? = null,
     val favorite: Boolean = false,
     val score: Int? = null,
     val review: String? = null
@@ -17,7 +19,7 @@ data class StatusResponse(
 fun StatusResponse.toDomain(): Status =
     Status(
         animeId,
-        status,
+        WatchStatus.fromRaw(watchStatus),
         favorite,
         score,
         review

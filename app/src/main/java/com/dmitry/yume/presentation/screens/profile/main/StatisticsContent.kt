@@ -10,12 +10,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.domain.models.UserStats
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.profile.ProfilePreviewData
 import com.dmitry.yume.presentation.screens.profile.main.components.cards.MyStatusItemCard
 import com.dmitry.yume.presentation.screens.profile.main.components.cards.TotalCard
 import com.dmitry.yume.presentation.screens.profile.main.components.cards.WatchTimeCard
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 
 @Composable
 fun StatisticsContent(
@@ -53,14 +52,12 @@ fun StatisticsContent(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Профиль", locale = "ru", widthDp = 360)
 @Composable
 private fun StatisticsContentPreview() {
-    YumeTheme {
-        PreviewImages {
-            StatisticsContent(
-                userStats = ProfilePreviewData.userStats,
-            )
-        }
+    YumePreview {
+        StatisticsContent(
+            userStats = ProfilePreviewData.userStats,
+        )
     }
 }

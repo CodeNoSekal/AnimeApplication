@@ -15,6 +15,8 @@ fun NavGraphBuilder.collectionsGraph(navController: NavController) {
     navigation(route = Destinations.COLLECTIONS_GRAPH, startDestination = Destinations.COLLECTIONS) {
         composable(Destinations.COLLECTIONS) {
             CollectionsScreen(
+                onLoginClick = { navController.navigate(Destinations.AUTH_GRAPH) { launchSingleTop = true } },
+                onRegistrationClick = { navController.navigate(Destinations.REGISTER) { launchSingleTop = true } },
                 onItemClick = { id ->
                     navController.navigate(Details.build(Destinations.COLLECTIONS, id))
                 },

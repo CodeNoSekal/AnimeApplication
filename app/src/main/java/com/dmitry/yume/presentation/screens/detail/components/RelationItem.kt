@@ -30,29 +30,35 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.dmitry.yume.R
 import com.dmitry.yume.domain.models.Anime
+import com.dmitry.yume.domain.models.WatchStatus
+import com.dmitry.yume.presentation.preview.PreviewData
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.catalog.AnimeKind
 import com.dmitry.yume.presentation.screens.catalog.ReleaseStatus
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
+import com.dmitry.yume.presentation.ui.theme.statusColor
 
 @Composable
 internal fun RelationItem(item: Anime, currentTitleId: Int, onItemClick: (Int) -> Unit) {
     val cardShape = RoundedCornerShape(12.dp)
     val outerShape = RoundedCornerShape(8.dp)
     val innerShape = RoundedCornerShape(7.dp)
-    val statusGlow =
-        when (item.myStatus) {
-            "watching", "смотрю" -> colors.statusWatching to 0.34f
-            "planned", "в планах" -> colors.statusPlanned to 0.44f
-            "completed", "просмотрено" -> colors.statusCompleted to 0.46f
-            "dropped", "брошено" -> colors.statusDropped to 0.36f
+    val glowStrength =
+        when (item.watchStatus) {
+            WatchStatus.Watching -> 0.34f
+            WatchStatus.Planned -> 0.44f
+            WatchStatus.Completed -> 0.46f
+            WatchStatus.Dropped -> 0.36f
             else -> null
         }
 
+    val statusGlow = glowStrength?.let { colors.statusColor(item.watchStatus) to it }
     val statusGlowModifier = statusGlow
         ?.let { (glowColor, peakAlpha) ->
             Modifier.drawWithCache {
@@ -195,5 +201,13 @@ internal fun RelationItem(item: Anime, currentTitleId: Int, onItemClick: (Int) -
                 }
             }
         }
+    }
+}
+
+@Preview(group = "Тайтл", locale = "ru", widthDp = 360)
+@Composable
+private fun RelationCardPreview() {
+    YumePreview {
+        RelationItem(PreviewData.listCards.first(), PreviewData.detail.id, onItemClick = {})
     }
 }

@@ -12,9 +12,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dmitry.yume.domain.models.Season
 import com.dmitry.yume.domain.models.Section
 import com.dmitry.yume.presentation.preview.PreviewData
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.ErrorScreen
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 
 @Composable
 fun ExplorationScreen(
@@ -54,22 +53,20 @@ fun ExplorationScreen(
 }
 
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Подборки", locale = "ru", widthDp = 360, heightDp = 800)
 @Composable
 private fun ExplorationScreenPreview() {
-    YumeTheme {
-        PreviewImages {
-            Scaffold(
-                contentWindowInsets = WindowInsets(0, 0, 0, 0),
-                topBar = { ExplorationTopBar({ }) }
-            ) { innerPadding ->
-                ExplorationContent(
-                    modifier = Modifier.padding(top = innerPadding.calculateTopPadding()),
-                    exploreData = PreviewData.explore,
-                    onSeasonClick = {},
-                    onSectionClick = {},
-                )
-            }
+    YumePreview {
+        Scaffold(
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            topBar = { ExplorationTopBar({ }) }
+        ) { innerPadding ->
+            ExplorationContent(
+                modifier = Modifier.padding(top = innerPadding.calculateTopPadding()),
+                exploreData = PreviewData.explore,
+                onSeasonClick = {},
+                onSectionClick = {},
+            )
         }
     }
 }

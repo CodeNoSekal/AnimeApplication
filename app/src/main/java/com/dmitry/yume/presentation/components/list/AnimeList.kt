@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,11 +19,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.dmitry.yume.domain.models.Anime
+import com.dmitry.yume.presentation.preview.YumePreview
+import com.dmitry.yume.presentation.preview.rememberPreviewAnime
 
 @Composable
 fun AnimeList(
@@ -112,5 +117,18 @@ private fun ListMessage(message: String, action: String, onAction: () -> Unit) {
     ) {
         Text(message, textAlign = TextAlign.Center)
         TextButton(onClick = onAction) { Text(action) }
+    }
+}
+
+@Preview(group = "Компоненты", locale = "ru", widthDp = 360, heightDp = 480)
+@Composable
+private fun EmptyAnimeListPreview() {
+    YumePreview {
+        AnimeList(
+            state = rememberLazyListState(),
+            animeItems = rememberPreviewAnime(emptyList()).collectAsLazyPagingItems(),
+            onItemClick = {},
+            contentPadding = PaddingValues(0.dp),
+        )
     }
 }

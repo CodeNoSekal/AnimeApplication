@@ -17,11 +17,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.domain.models.HomeData
 import com.dmitry.yume.presentation.preview.PreviewData
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.home.components.ContinueTab
 import com.dmitry.yume.presentation.screens.home.components.hero.Hero
 import com.dmitry.yume.presentation.screens.home.components.ranking.HomeRanking
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 
 @Composable
 fun HomeContent(
@@ -43,11 +42,15 @@ fun HomeContent(
             .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Hero(
-            homeData.hero,
-            contentPadding = contentPadding,
-            onItemClick = onItemClick,
-        )
+        if (homeData.hero.isNotEmpty()) {
+            Hero(
+                homeData.hero,
+                contentPadding = contentPadding,
+                onItemClick = onItemClick,
+            )
+        } else {
+            Spacer(Modifier.height(contentPadding.calculateTopPadding()))
+        }
 
         if (progressData is ProgressViewState.Success && progressData.progress.items.isNotEmpty()) {
             ContinueTab(
@@ -61,31 +64,32 @@ fun HomeContent(
             ContinuePlaceholder()
         }
 
-        HomeRanking(
-            ranking = homeData.ranking,
-            onItemClick = onItemClick,)
+        if (homeData.ranking.isNotEmpty()) {
+            HomeRanking(
+                ranking = homeData.ranking,
+                onItemClick = onItemClick,
+            )
+        }
 
         Spacer(Modifier.height(0.dp))
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Главная", locale = "ru", widthDp = 360, heightDp = 800)
 @Composable
 private fun HomeContentPreview() {
-    YumeTheme {
-        PreviewImages {
-            HomeScreenContent(
-                onItemClick = {},
-                onSearchClick = { },
-                onPlayClick = { },
-                homeData = HomeViewState.Success(PreviewData.homeData),
-                progressData = ProgressViewState.Success(PreviewData.progress),
-                progressActionState = ProgressActionState(),
-                onRemoveProgress = {},
-                onClearAllProgress = {},
-                onProgressErrorDismiss = {},
-                onRetry = {}
-            )
-        }
+    YumePreview {
+        HomeScreenContent(
+            onItemClick = {},
+            onSearchClick = { },
+            onPlayClick = { },
+            homeData = HomeViewState.Success(PreviewData.homeData),
+            progressData = ProgressViewState.Success(PreviewData.progress),
+            progressActionState = ProgressActionState(),
+            onRemoveProgress = {},
+            onClearAllProgress = {},
+            onProgressErrorDismiss = {},
+            onRetry = {}
+        )
     }
 }

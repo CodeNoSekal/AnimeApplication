@@ -49,24 +49,26 @@ fun selectPlayback(
 ): PlaybackResolution {
     val episode = playbackCatalog.episodes
         .firstOrNull {
-            it.number == playbackPreference?.episodeNumber && it.isAvailable
+            it.number == playbackPreference?.episodeNumber && it.isPlayable
         }
-        ?: playbackCatalog.episodes.firstOrNull { it.isAvailable }
-        ?: return PlaybackResolution.Error("Нет доступных эпизодов")
+        ?: playbackCatalog.episodes.firstOrNull { it.isPlayable }
+        ?: return if (playbackCatalog.episodes.any { it.isAvailable && it.sources.isNotEmpty() }) {
+            PlaybackResolution.Error("Нет доступных озвучек")
+        } else {
+            PlaybackResolution.Error("Нет доступных эпизодов")
+        }
 
     val source = episode.sources
         .firstOrNull {
-            it.provider == playbackPreference?.sourceProvider
+            it.provider == playbackPreference?.sourceProvider && it.voiceovers.isNotEmpty()
         }
-        ?: episode.sources.firstOrNull()
-        ?: return PlaybackResolution.Error("Нет доступных эпизодов")
+        ?: episode.sources.first { it.voiceovers.isNotEmpty() }
 
     val voiceover = source.voiceovers
         .firstOrNull {
             it.id == playbackPreference?.voiceoverId
         }
-        ?: source.voiceovers.firstOrNull()
-        ?: return PlaybackResolution.Error("Нет доступных озвучек")
+        ?: source.voiceovers.first()
 
     val positionMs = if (episode.number == playbackPreference?.episodeNumber) {
         playbackPreference.positionMs.coerceAtLeast(0L)

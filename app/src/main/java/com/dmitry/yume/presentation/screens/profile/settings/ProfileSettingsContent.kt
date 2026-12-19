@@ -15,6 +15,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -27,7 +29,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.R
 import com.dmitry.yume.domain.models.User
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.profile.ProfilePreviewData
 import com.dmitry.yume.presentation.screens.profile.components.ProfileTopBar
 import com.dmitry.yume.presentation.screens.profile.settings.components.SettingsRow
@@ -39,6 +41,7 @@ import com.dmitry.yume.presentation.ui.theme.YumeType
 fun ProfileSettingsContent(
     modifier: Modifier = Modifier,
     user: User,
+    error: String? = null,
     onEmailClick: () -> Unit,
     onPasswordClick: () -> Unit,
     onLogoutClick: () -> Unit,
@@ -54,10 +57,11 @@ fun ProfileSettingsContent(
         Column(
             modifier = modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(innerPadding).verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
+            error?.let { Text(it, color = colors.danger) }
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -174,19 +178,17 @@ fun ProfileSettingsContent(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Профиль", locale = "ru", widthDp = 360, heightDp = 800)
 @Composable
-private fun ProfileSettingsScreenPreview() {
-    YumeTheme {
-        PreviewImages {
-            ProfileSettingsContent(
-                user = ProfilePreviewData.user,
-                onEmailClick = {},
-                onPasswordClick = {},
-                onLogoutAllClick = { },
-                onBackClick = { },
-                onLogoutClick = {},
-            )
-        }
+private fun ProfileSettingsContentPreview() {
+    YumePreview {
+        ProfileSettingsContent(
+            user = ProfilePreviewData.user,
+            onEmailClick = {},
+            onPasswordClick = {},
+            onLogoutAllClick = { },
+            onBackClick = { },
+            onLogoutClick = {},
+        )
     }
 }

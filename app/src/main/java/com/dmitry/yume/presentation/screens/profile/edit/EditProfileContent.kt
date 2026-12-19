@@ -15,15 +15,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -37,19 +34,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.R
 import com.dmitry.yume.presentation.components.BaseButton
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.auth.components.YumeTextField
 import com.dmitry.yume.presentation.screens.profile.ProfilePreviewData
 import com.dmitry.yume.presentation.screens.profile.components.Avatar
 import com.dmitry.yume.presentation.screens.profile.components.ProfileTopBar
-import com.dmitry.yume.presentation.screens.profile.main.UserContent
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
@@ -62,6 +56,8 @@ fun EditProfileContent(
     onUsernameChange: (String) -> Unit,
     suggestUsername: () -> Unit,
     save: () -> Unit,
+    onChangePhoto: () -> Unit,
+    onDeletePhoto: () -> Unit,
 ){
     Scaffold(
         topBar = { ProfileTopBar("Редактирование профиля", onBackClick) },
@@ -84,7 +80,7 @@ fun EditProfileContent(
                     .padding(horizontal = 20.dp)
             ) {
                 BaseButton(
-                    onClick = {  },
+                    onClick = onChangePhoto,
                     modifier = Modifier
                         .weight(1f),
                     text = "Сменить фото",
@@ -92,14 +88,14 @@ fun EditProfileContent(
                 )
 
                 TextButton(
-                    onClick = {  },
-                    enabled = true,
+                    onClick = onDeletePhoto,
+                    enabled = !form.user.avatarUrl.isNullOrBlank() && form.saveStatus != SaveStatus.Saving,
                     modifier = Modifier
                         .weight(1f),
                 ) {
                     Text(
                         text = "Удалить",
-                        color = colors.danger,
+                        color = if (form.user.avatarUrl.isNullOrBlank()) colors.textMuted else colors.danger,
                         style = YumeType.body.copy(
                             fontWeight = FontWeight.Bold
                         )
@@ -107,6 +103,12 @@ fun EditProfileContent(
                 }
             }
 
+            when (val status = form.saveStatus) {
+                is SaveStatus.Failed -> Text(status.message, color = colors.danger, style = YumeType.sm)
+                SaveStatus.Saved -> Text("Изменения сохранены", color = colors.success, style = YumeType.sm)
+                SaveStatus.Saving -> CircularProgressIndicator(Modifier.size(20.dp))
+                SaveStatus.Idle -> Unit
+            }
             val focusManager = LocalFocusManager.current
             val imeVisible = WindowInsets.isImeVisible
 
@@ -233,7 +235,7 @@ fun EditProfileContent(
             ) {
                 Surface(
                     onClick = save,
-                    enabled = (form.saveStatus != SaveStatus.Saving) && (form.usernameCheck != UsernameStatus.Checking),
+                    enabled = (form.saveStatus != SaveStatus.Saving) && form.usernameCheck != UsernameStatus.Checking && form.usernameCheck != UsernameStatus.Taken,
                     shape = RoundedCornerShape(14.dp),
                     color = colors.accent,
                     border = BorderStroke(1.dp, colors.lineStrong),
@@ -259,19 +261,17 @@ fun EditProfileContent(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Профиль", locale = "ru", widthDp = 360, heightDp = 800)
 @Composable
-private fun UserContentPreview() {
-    YumeTheme {
-        PreviewImages {
-            EditProfileContent(
-                onBackClick = { },
-                form = ProfilePreviewData.editState.form,
-                onDisplayNameChange = {  },
-                onUsernameChange = {  },
-                suggestUsername = {},
-                save = {}
-            )
-        }
+private fun EditProfilePreview() {
+    YumePreview {
+        EditProfileContent(
+            onBackClick = { },
+            form = ProfilePreviewData.editState.form,
+            onDisplayNameChange = {  },
+            onUsernameChange = {  },
+            suggestUsername = {},
+            onChangePhoto = {}, onDeletePhoto = {}, save = {}
+        )
     }
 }

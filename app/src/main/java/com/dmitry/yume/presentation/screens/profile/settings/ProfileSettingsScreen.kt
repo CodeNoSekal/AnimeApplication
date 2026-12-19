@@ -4,10 +4,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -15,12 +12,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dmitry.yume.domain.models.AppError
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.ErrorScreen
 import com.dmitry.yume.presentation.screens.profile.ProfilePreviewData
-import com.dmitry.yume.presentation.screens.profile.components.ProfileTopBar
 import com.dmitry.yume.presentation.screens.profile.main.ProfilePlaceholder
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 
 @Composable
 fun ProfileSettingsScreen(
@@ -44,11 +39,13 @@ fun ProfileSettingsScreen(
             }
 
             ProfileSettingsViewState.Guest -> {
-                onLoggedOut()
+                androidx.compose.runtime.LaunchedEffect(Unit) { onLoggedOut() }
             }
 
             is ProfileSettingsViewState.Success -> {
+                val error by viewModel.error.collectAsStateWithLifecycle()
                 ProfileSettingsContent(
+                    error = error,
                     user = state.user,
                     onEmailClick = onEmailClick,
                     onPasswordClick = onPasswordClick,
@@ -63,7 +60,7 @@ fun ProfileSettingsScreen(
                     AppError.NoConnection -> "Нет подключения" to "Проверьте интернет и попробуйте ещё раз"
                     AppError.NotFound -> "Страница не найдена" to null
                     AppError.Server -> "Сервер недоступен" to "Попробуйте немного позже"
-                    AppError.Unknown -> "Не удалось загрузить домашний экран" to null
+                    AppError.Unknown -> "Не удалось загрузить настройки" to null
                 }
 
                 ErrorScreen(
@@ -76,19 +73,17 @@ fun ProfileSettingsScreen(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Профиль", locale = "ru", widthDp = 360, heightDp = 800)
 @Composable
 private fun ProfileSettingsScreenPreview() {
-    YumeTheme {
-        PreviewImages {
-            ProfileSettingsContent(
-                user = ProfilePreviewData.user,
-                onEmailClick = {},
-                onPasswordClick = {},
-                onLogoutAllClick = { },
-                onBackClick = { },
-                onLogoutClick = {},
-            )
-        }
+    YumePreview {
+        ProfileSettingsContent(
+            user = ProfilePreviewData.user,
+            onEmailClick = {},
+            onPasswordClick = {},
+            onLogoutAllClick = { },
+            onBackClick = { },
+            onLogoutClick = {},
+        )
     }
 }

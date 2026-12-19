@@ -1,6 +1,8 @@
 package com.dmitry.yume.presentation.screens.profile.settings.password
 
 import androidx.lifecycle.ViewModel
+import com.dmitry.yume.domain.validation.AuthValidation
+import com.dmitry.yume.domain.validation.FieldResult
 import androidx.lifecycle.viewModelScope
 import com.dmitry.yume.domain.models.SessionState
 import com.dmitry.yume.domain.repository.AuthRepository
@@ -41,6 +43,7 @@ class ChangePasswordViewModel @Inject constructor(
             ) {
             _state.update {
                 current.copy(
+                    passwordStatus = SaveStatus.Idle,
                     oldPassword = value
                 )
             }
@@ -55,6 +58,7 @@ class ChangePasswordViewModel @Inject constructor(
         ) {
             _state.update {
                 current.copy(
+                    passwordStatus = SaveStatus.Idle,
                     newPassword = value
                 )
             }
@@ -69,6 +73,7 @@ class ChangePasswordViewModel @Inject constructor(
         ) {
             _state.update {
                 current.copy(
+                    passwordStatus = SaveStatus.Idle,
                     newPasswordCopy = value
                 )
             }
@@ -87,7 +92,12 @@ class ChangePasswordViewModel @Inject constructor(
             return
         }
 
-        saveJob?.cancel()
+        if (saveJob?.isActive == true) return
+        val invalid = AuthValidation.password(current.newPassword) as? FieldResult.Invalid
+        if (invalid != null || current.oldPassword.isBlank()) {
+            _state.value = current.copy(passwordStatus = SaveStatus.Failed(invalid?.message ?: "Введите текущий пароль"))
+            return
+        }
         saveJob = viewModelScope.launch {
             _state.update { current.copy(
                 passwordStatus = SaveStatus.Saving

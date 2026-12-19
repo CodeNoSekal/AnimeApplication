@@ -20,9 +20,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.R
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
@@ -67,5 +69,13 @@ fun RatingBadge(
             ),
             color = colors.textPrimary
         )
+    }
+}
+
+@Preview(group = "Компоненты", locale = "ru", widthDp = 360)
+@Composable
+private fun RatingBadgePreview() {
+    YumePreview {
+        RatingBadge(rating = 8.7, modifier = Modifier.padding(12.dp))
     }
 }

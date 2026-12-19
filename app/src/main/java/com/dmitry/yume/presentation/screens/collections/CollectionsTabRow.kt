@@ -1,5 +1,7 @@
 package com.dmitry.yume.presentation.screens.collections
 
+import com.dmitry.yume.presentation.ui.theme.label
+import com.dmitry.yume.presentation.ui.theme.statusColor
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.MaterialTheme
@@ -12,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.dmitry.yume.presentation.ui.theme.YumeColors
 import com.dmitry.yume.presentation.ui.theme.YumeTheme
 import com.dmitry.yume.presentation.ui.theme.YumeType
 import kotlin.time.Duration.Companion.milliseconds
@@ -25,14 +26,8 @@ fun CollectionsTabRow(
     onTabSelected: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val targetTabColor =
-        when (tabs[selectedIndex]) {
-            CollectionTab.FAVORITES -> YumeTheme.colors.accent
-            CollectionTab.WATCHING -> YumeTheme.colors.statusWatching
-            CollectionTab.PLANNED -> YumeTheme.colors.statusPlanned
-            CollectionTab.COMPLETED -> YumeTheme.colors.statusCompleted
-            CollectionTab.DROPPED -> YumeTheme.colors.statusDropped
-        }
+    val colors = YumeTheme.colors
+    val targetTabColor = tabs[selectedIndex].status?.let { colors.statusColor(it) } ?: colors.accent
 
     val currentTabColor = animateColorAsState(
         targetValue = targetTabColor,
@@ -63,7 +58,7 @@ fun CollectionsTabRow(
                 onClick = { onTabSelected(index) },
                 text = {
                     Text(
-                        text = tab.title,
+                        text = tab.status?.label() ?: "Избранное",
                         style = YumeType.bodyMedium
                     )
                 },

@@ -20,8 +20,8 @@ fun HeroPoster(
         contentDescription = null,
         contentScale = ContentScale.Crop,
         modifier = modifier
-            .aspectRatio(2/3f)
             .width(120.dp)
+            .aspectRatio(2f / 3f)
             .clip(RoundedCornerShape(14.dp))
     )
 }

@@ -13,10 +13,9 @@ import com.dmitry.yume.domain.models.ExploreData
 import com.dmitry.yume.domain.models.Season
 import com.dmitry.yume.domain.models.Section
 import com.dmitry.yume.presentation.preview.PreviewData
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.exploration.components.seasons.SeasonPager
 import com.dmitry.yume.presentation.screens.exploration.components.sections.Sections
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 
 @Composable
 fun ExplorationContent(
@@ -48,17 +47,15 @@ fun ExplorationContent(
 }
 
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Подборки", locale = "ru", widthDp = 360, heightDp = 800)
 @Composable
 private fun ExplorationContentPreview() {
-    YumeTheme {
-        PreviewImages {
-            ExplorationContent(
-                exploreData = PreviewData.explore,
-                modifier = Modifier,
-                onSeasonClick = {},
-                onSectionClick = {},
-            )
-        }
+    YumePreview {
+        ExplorationContent(
+            exploreData = PreviewData.explore,
+            modifier = Modifier,
+            onSeasonClick = {},
+            onSectionClick = {},
+        )
     }
 }

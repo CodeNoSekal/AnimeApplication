@@ -13,26 +13,25 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-import com.dmitry.yume.domain.models.ProgressData
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
-import com.dmitry.yume.presentation.ui.theme.YumeType
-import com.dmitry.yume.presentation.screens.home.ProgressActionState
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dmitry.yume.domain.models.ProgressData
 import com.dmitry.yume.presentation.preview.PreviewData
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.home.HomeScreenContent
 import com.dmitry.yume.presentation.screens.home.HomeViewState
+import com.dmitry.yume.presentation.screens.home.ProgressActionState
 import com.dmitry.yume.presentation.screens.home.ProgressViewState
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
+import com.dmitry.yume.presentation.ui.theme.YumeType
 
 @Composable
 fun ContinueTab(
@@ -97,23 +96,21 @@ fun ContinueTab(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A, locale = "ru",)
+@Preview(group = "Главная", locale = "ru", widthDp = 360)
 @Composable
 private fun ContinueTabPreview() {
-    YumeTheme {
-        PreviewImages {
-            HomeScreenContent(
-                onItemClick = {},
-                onSearchClick = { },
-                onPlayClick = { },
-                homeData = HomeViewState.Success(PreviewData.homeData),
-                progressData = ProgressViewState.Success(PreviewData.progress),
-                progressActionState = ProgressActionState(),
-                onRemoveProgress = {},
-                onClearAllProgress = {},
-                onProgressErrorDismiss = {},
-                onRetry = {}
-            )
-        }
+    YumePreview {
+        HomeScreenContent(
+            onItemClick = {},
+            onSearchClick = { },
+            onPlayClick = { },
+            homeData = HomeViewState.Success(PreviewData.homeData),
+            progressData = ProgressViewState.Success(PreviewData.progress),
+            progressActionState = ProgressActionState(),
+            onRemoveProgress = {},
+            onClearAllProgress = {},
+            onProgressErrorDismiss = {},
+            onRetry = {}
+        )
     }
 }

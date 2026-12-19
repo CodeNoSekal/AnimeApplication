@@ -10,9 +10,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.dmitry.yume.R
+import com.dmitry.yume.presentation.preview.YumePreview
 
 @Composable
 fun SplashScreen(){
@@ -34,5 +36,13 @@ fun SplashScreen(){
             contentDescription = null,
             Modifier.size(288.dp)
         )
+    }
+}
+
+@Preview(group = "Экраны", locale = "ru", widthDp = 360, heightDp = 800)
+@Composable
+private fun SplashPreview() {
+    YumePreview {
+        SplashScreen()
     }
 }

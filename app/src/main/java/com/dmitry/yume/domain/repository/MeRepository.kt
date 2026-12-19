@@ -1,5 +1,6 @@
 package com.dmitry.yume.domain.repository
 
+import com.dmitry.yume.domain.models.WatchStatus
 import androidx.paging.PagingData
 import com.dmitry.yume.domain.models.Anime
 import com.dmitry.yume.domain.models.AppError
@@ -20,11 +21,11 @@ interface MeRepository {
     suspend fun clearProgress(id: Int): OperationResult
     suspend fun clearAllProgress(): OperationResult
     suspend fun getStatus(id: Int): StatusResult
-    suspend fun putStatus(id: Int, status: String?): StatusResult
+    suspend fun putStatus(id: Int, status: WatchStatus?): StatusResult
     suspend fun putFavorite(id: Int, favorite: Boolean): StatusResult
     suspend fun putScore(id: Int, score: Int?): StatusResult
 
-    fun getAnimeListByStatus(status: String, q: String?): Flow<PagingData<Anime>>
+    fun getAnimeListByStatus(status: WatchStatus, q: String?): Flow<PagingData<Anime>>
     fun getAnimeListByFavorite(q: String?): Flow<PagingData<Anime>>
 }
 

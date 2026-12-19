@@ -1,6 +1,5 @@
 package com.dmitry.yume.presentation
 
-import android.graphics.Color
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -12,12 +11,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.dmitry.yume.presentation.navigation.TopLevelDestination
 import com.dmitry.yume.presentation.navigation.navigateToTab
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.ui.theme.YumeTheme
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
@@ -27,6 +28,23 @@ fun BottomBar(
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
+    val selectedItem = TopLevelDestination.entries.firstOrNull { item ->
+        currentDestination?.hierarchy?.any { it.route == item.graph } == true
+    }
+    BottomBarContent(selectedItem) { item ->
+        if (item == selectedItem) {
+            navController.popBackStack(item.start, inclusive = false)
+        } else {
+            navController.navigateToTab(item.graph)
+        }
+    }
+}
+
+@Composable
+private fun BottomBarContent(
+    selectedItem: TopLevelDestination?,
+    onSelect: (TopLevelDestination) -> Unit,
+) {
     val colors = YumeTheme.colors
 
     NavigationBar(
@@ -34,15 +52,10 @@ fun BottomBar(
         tonalElevation = 0.dp
     ) {
         TopLevelDestination.entries.forEach { item ->
-            val selected = currentDestination?.hierarchy?.any { it.route == item.graph } == true
+            val selected = item == selectedItem
             NavigationBarItem(
                 selected = selected,
-                onClick = {
-                    if (selected) {
-                        navController.popBackStack(item.start, inclusive = false)
-                    } else {
-                        navController.navigateToTab(item.graph)
-                    } },
+                onClick = { onSelect(item) },
                 icon = { Icon(
                     painter = painterResource(item.iconRes),
                     contentDescription = stringResource(item.labelRes),
@@ -59,5 +72,13 @@ fun BottomBar(
                 )
             )
         }
+    }
+}
+
+@Preview(group = "Навигация", locale = "ru", widthDp = 360)
+@Composable
+private fun BottomBarPreview() {
+    YumePreview {
+        BottomBarContent(TopLevelDestination.entries.first(), onSelect = {})
     }
 }

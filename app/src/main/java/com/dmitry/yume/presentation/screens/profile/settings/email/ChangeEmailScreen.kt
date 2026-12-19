@@ -15,6 +15,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,11 +31,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dmitry.yume.R
-import com.dmitry.yume.presentation.preview.PreviewImages
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.auth.components.YumeTextField
 import com.dmitry.yume.presentation.screens.profile.components.ProfileTopBar
 import com.dmitry.yume.presentation.screens.profile.edit.SaveStatus
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
@@ -46,7 +48,7 @@ fun ChangeEmailScreen(
 
     when (state) {
         ChangeEmailViewState.Closed ->
-            onBackClick()
+            LaunchedEffect(Unit) { onBackClick() }
 
         is ChangeEmailViewState.Editing -> {
             ChangeEmailContent(
@@ -55,7 +57,7 @@ fun ChangeEmailScreen(
                 onVerificationRequired = onVerificationRequired,
                 onPasswordChange = viewModel::passwordChange,
                 onNewEmailChange = viewModel::newEmailChange,
-                onSaveEmail = viewModel::savePassword,
+                onSaveEmail = viewModel::saveEmail,
             )
         }
     }
@@ -82,7 +84,7 @@ fun ChangeEmailContent(
     ) { padding ->
         Column(
             modifier = Modifier
-                .padding(padding)
+                .padding(padding).imePadding().verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 16.dp)
             ,
@@ -103,6 +105,9 @@ fun ChangeEmailContent(
                 isPassword = false,
             )
 
+            (state.saveStatus as? SaveStatus.Failed)?.let {
+                Text(it.message, color = colors.danger, style = YumeType.sm)
+            }
             Spacer(
                 modifier = Modifier.weight(1f)
             )
@@ -156,19 +161,17 @@ private fun PasswordField(
     )
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF14131A)
+@Preview(group = "Профиль", locale = "ru", widthDp = 360, heightDp = 800)
 @Composable
-private fun UserContentPreview() {
-    YumeTheme {
-        PreviewImages {
-            ChangeEmailContent(
-                state = ChangeEmailViewState.Editing(),
-                onBackClick = { },
-                onPasswordChange = {},
-                onNewEmailChange = {},
-                onVerificationRequired = {},
-                onSaveEmail = {},
-            )
-        }
+private fun ChangeEmailPreview() {
+    YumePreview {
+        ChangeEmailContent(
+            state = ChangeEmailViewState.Editing(),
+            onBackClick = { },
+            onPasswordChange = {},
+            onNewEmailChange = {},
+            onVerificationRequired = {},
+            onSaveEmail = {},
+        )
     }
 }
