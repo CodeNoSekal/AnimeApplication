@@ -32,6 +32,17 @@ class DetailScreenTest {
     private val displayedAnime = mutableStateOf(anime)
     private var openedRelation: Int? = null
 
+    private var loginRequested = false
+
+    @Test fun guestCanSignInWithoutPersonalErrors() {
+        personal.value = StatusViewState.Guest
+        showScreen()
+        compose.onNodeWithText("Повторить загрузку личных данных").assertDoesNotExist()
+        compose.onNodeWithText("Оценить").assertDoesNotExist()
+        compose.onNodeWithText("Войти, чтобы добавить в список").performScrollTo().performClick()
+        compose.runOnIdle { assertTrue(loginRequested) }
+    }
+
     private fun showScreen() {
         compose.setContent {
             YumeTheme {
@@ -49,7 +60,7 @@ class DetailScreenTest {
                             editor.value = ScoreEditorState()
                         }
                     },
-                    onErrorDismiss = { action.value = DetailActionState() }, onRetryPersonal = {}
+                    onErrorDismiss = { action.value = DetailActionState() }, onRetryPersonal = {}, onLoginClick = { loginRequested = true }
                 )
             }
         }

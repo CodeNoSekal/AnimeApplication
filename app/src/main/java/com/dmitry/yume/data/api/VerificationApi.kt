@@ -7,7 +7,7 @@ import retrofit2.http.POST
 
 interface VerificationApi{
     @POST("auth/verify/resend")
-    suspend fun sendCode()
+    suspend fun sendCode(): VerificationResponse
 
     @POST("auth/verify")
     suspend fun verify(

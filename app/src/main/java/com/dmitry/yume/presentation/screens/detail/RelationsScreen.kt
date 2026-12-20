@@ -32,7 +32,7 @@ internal fun RelationsScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar =
-            { RelationsTopBar(onBackClick, 1f) }
+            { RelationsTopBar(onBackClick) }
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),

@@ -29,5 +29,6 @@ data class AnimeDetailed(
     val releasedOn: String? = null,
     val releasedOnPrecision: String? = null,
     val nextEpisodeAt: String? = null,
-    val lastEpisodeNumber: Int? = null
+    val lastEpisodeNumber: Int? = null,
+    val tags: List<String> = emptyList(),
 )

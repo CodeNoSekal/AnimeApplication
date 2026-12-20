@@ -13,8 +13,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.R
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 import java.util.Locale
@@ -47,5 +49,13 @@ fun Rating(rating: Double?, score: Int?, enabled: Boolean, onScoreClick: () -> U
                 if (score != null) Text("Ваша оценка", style = YumeType.xs, color = colors.textMuted, textAlign = TextAlign.End)
             }
         }
+    }
+}
+
+@Preview(group = "Тайтл", locale = "ru", widthDp = 360)
+@Composable
+private fun RatingPreview() {
+    YumePreview {
+        Rating(9.3, 10, true, {})
     }
 }

@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -126,13 +127,14 @@ private fun SearchContent(
             ) {
                 Icon(
                     painterResource(R.drawable.arrow_small_left_24),
-                    contentDescription = "back"
+                    contentDescription = "Назад"
                 )
             }
             BasicTextField(
                 value = state,
                 onValueChange = onQueryChange,
                 singleLine = true,
+                keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 textStyle = YumeType.body.copy(
                     color = YumeTheme.colors.textPrimary
@@ -152,7 +154,7 @@ private fun SearchContent(
                             contentAlignment = Alignment.CenterStart,
                         ){
                             innerTextField()
-                            if (state.text.isBlank()){
+                            if (state.text.isEmpty()){
                                 Text(
                                     text = "Поиск аниме...",
                                     style = YumeType.body.copy(
@@ -162,13 +164,13 @@ private fun SearchContent(
                             }
                         }
 
-                        if (state.text.isNotBlank()){
+                        if (state.text.isNotEmpty()){
                             IconButton(
                                 onClick = onClearQuery
                             ) {
                                 Icon(
                                     painterResource(R.drawable.cross_24),
-                                    contentDescription = "clear",
+                                    contentDescription = "Очистить запрос",
                                     Modifier.size(14.dp)
                                 )
                             }
@@ -178,7 +180,7 @@ private fun SearchContent(
             )
         }
 
-        val listState = rememberLazyListState()
+        val listState = androidx.compose.runtime.key(state.text.trim()) { rememberLazyListState() }
 
         if (state.text.isBlank()) {
             if (history.isLoading) {
@@ -210,7 +212,10 @@ private fun SearchContent(
                     items(history.items, key = { it.id }) { anime ->
                         ListItemCard(
                             anime = anime,
-                            onItemClick = onItemClick,
+                            onItemClick = { id ->
+                                restoreKeyboard = isKeyboardVisible
+                                onItemClick(id)
+                            },
                             action = {
                                 IconButton(onClick = { onRemoveFromHistory(anime.id) }) {
                                     Icon(

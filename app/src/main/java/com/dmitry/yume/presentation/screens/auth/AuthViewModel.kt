@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dmitry.yume.domain.repository.AuthResult
 import com.dmitry.yume.domain.usecase.LoginUseCase
+import com.dmitry.yume.domain.repository.ProfileDataResult
+import kotlinx.coroutines.Job
+import com.dmitry.yume.domain.repository.AuthErrorReason
 import com.dmitry.yume.domain.usecase.RegisterUseCase
 import com.dmitry.yume.domain.validation.AuthValidation
 import com.dmitry.yume.domain.validation.FieldResult
@@ -62,18 +65,34 @@ class AuthViewModel @Inject constructor(
         )
     }
 
-    fun toggleMode() = _state.update { state ->
-        if (state.isLoading) {
-            state
-        } else {
-            AuthViewState(
-                mode = if (state.mode == AuthMode.Login) {
-                    AuthMode.Register
-                } else {
-                    AuthMode.Login
-                }
-            )
+    private var documentsJob: Job? = null
+
+    init { loadDocuments() }
+
+    fun loadDocuments() {
+        if (_state.value.mode != AuthMode.Register || _state.value.isLoading) return
+        documentsJob?.cancel()
+        _state.update { it.copy(documents = null, offerDocumentRefresh = false, documentsError = null, confirmations = emptySet(), formError = null) }
+        documentsJob = viewModelScope.launch {
+            when (val result = register.documents()) {
+                is ProfileDataResult.Success -> _state.update { it.copy(documents = result.data) }
+                is ProfileDataResult.Error -> _state.update { it.copy(documentsError = result.message) }
+            }
         }
+    }
+
+    fun toggleConfirmation(item: Confirmation) = _state.update {
+        if (it.documents == null || it.isLoading) it
+        else it.copy(confirmations = if (item in it.confirmations) it.confirmations - item else it.confirmations + item)
+    }
+
+    fun toggleMode() {
+        if (_state.value.isLoading) return
+        documentsJob?.cancel()
+        _state.value = AuthViewState(
+            mode = if (_state.value.mode == AuthMode.Login) AuthMode.Register else AuthMode.Login
+        )
+        loadDocuments()
     }
 
     fun submit() {
@@ -94,6 +113,7 @@ class AuthViewModel @Inject constructor(
             }
 
             AuthMode.Register -> {
+                if (!current.submitEnabled) return
                 val emailRes = AuthValidation.email(current.email)
                 val passRes = AuthValidation.password(current.password)
                 val userRes = AuthValidation.displayName(current.displayName)
@@ -113,7 +133,10 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             val result = when (current.mode) {
                 AuthMode.Login -> login(current.email, current.password)
-                AuthMode.Register -> register(current.email, current.password, current.displayName)
+                AuthMode.Register -> register(
+                    current.email, current.password, current.displayName,
+                    checkNotNull(current.documents), Confirmation.Age in current.confirmations
+                )
             }
 
             when (result) {
@@ -123,10 +146,14 @@ class AuthViewModel @Inject constructor(
                 }
                 is AuthResult.EmailNotVerified -> {
                     _state.update { it.copy(isLoading = false) }
-                    _events.send(AuthEvent.NavigateToVerification)
+                    // RootScreen opens verification after the registration session takes over.
                 }
                 is AuthResult.Error -> _state.update {
-                    it.copy(isLoading = false, formError = result.message)
+                    it.copy(
+                        isLoading = false,
+                        formError = result.message,
+                        offerDocumentRefresh = result.reason == AuthErrorReason.Validation,
+                    )
                 }
             }
         }

@@ -14,9 +14,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.presentation.components.SearchButton
+import com.dmitry.yume.presentation.preview.YumePreview
 
 val CollectionSearchHeight = 64.dp
 val CollectionTabHeight = 48.dp
@@ -72,5 +74,13 @@ fun CollectionsTopBar(
                 .background(MaterialTheme.colorScheme.background)
         )
 
+    }
+}
+
+@Preview(group = "Коллекции", locale = "ru", widthDp = 360)
+@Composable
+private fun CollectionsTopBarPreview() {
+    YumePreview {
+        CollectionsTopBar(0.dp, CollectionTab.entries, 0, {}, {})
     }
 }

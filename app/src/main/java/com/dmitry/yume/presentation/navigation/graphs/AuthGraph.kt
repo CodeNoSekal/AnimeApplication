@@ -21,11 +21,6 @@ fun NavGraphBuilder.authGraph(navController: NavController) {
                     onAuthorized = {
                         navController.popBackStack(Destinations.AUTH_GRAPH, inclusive = true)
                     },
-                    onCreated = {
-                        navController.navigate(Destinations.VERIFICATION_GRAPH) {
-                            launchSingleTop = true
-                        }
-                    }
                 )
             }
         }

@@ -20,8 +20,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.R
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.ui.theme.YumeTheme
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
@@ -84,5 +86,13 @@ fun SettingsRow(
                 modifier = Modifier.size(20.dp)
             )
         }
+    }
+}
+
+@Preview(group = "Профиль", locale = "ru", widthDp = 360)
+@Composable
+private fun SettingsRowPreview() {
+    YumePreview {
+        SettingsRow("Почта", "user@example.org", R.drawable.envelope_24, onClick = {}, iconTint = Color.White, titleColor = Color.White)
     }
 }

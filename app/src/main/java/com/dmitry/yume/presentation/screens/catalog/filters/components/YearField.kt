@@ -1,47 +1,46 @@
 package com.dmitry.yume.presentation.screens.catalog.filters.components
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
 @Composable
-fun YearField(
-    label: String,
-    year: Int?,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        border = BorderStroke(width = 1.dp, color = colors.lineStrong),
-        shape = RoundedCornerShape(6.dp),
-        color = MaterialTheme.colorScheme.background,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 6.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = year?.toString() ?: label,
-                style = YumeType.sm,
-                color =
-                    if (year != null) MaterialTheme.colorScheme.onBackground
-                    else colors.textMuted
-            )
+fun YearField(label: String, year: Int?, onChange: (Int?) -> Unit, modifier: Modifier = Modifier) {
+    BasicTextField(
+        value = year?.toString().orEmpty(),
+        onValueChange = { input ->
+            if (input.length <= 4 && input.all { it in '0'..'9' }) onChange(input.toIntOrNull())
+        },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        textStyle = YumeType.bodyMedium.copy(color = colors.textPrimary),
+        cursorBrush = SolidColor(colors.accent),
+        modifier = modifier.border(1.dp, colors.lineStrong, RoundedCornerShape(12.dp)),
+        decorationBox = { field ->
+            Row(Modifier.heightIn(min = 44.dp).padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(label, style = YumeType.sm, color = colors.textSecondary)
+                Box(Modifier.weight(1f)) { field() }
+            }
         }
-    }
+    )
+}
+
+@Preview(group = "Каталог", locale = "ru", widthDp = 160)
+@Composable
+private fun YearFieldPreview() {
+    YumePreview { YearField("От", 2024, {}) }
 }

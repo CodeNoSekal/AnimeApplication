@@ -5,8 +5,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.domain.models.Section
+import com.dmitry.yume.presentation.preview.PreviewData
+import com.dmitry.yume.presentation.preview.YumePreview
 
 @Composable
 fun PairBlock(
@@ -25,5 +28,13 @@ fun PairBlock(
                 onSectionClick = onSectionClick
             )
         }
+    }
+}
+
+@Preview(group = "Подборки", locale = "ru", widthDp = 360)
+@Composable
+private fun PairBlockPreview() {
+    YumePreview {
+        PairBlock(PreviewData.sections.take(2), {})
     }
 }

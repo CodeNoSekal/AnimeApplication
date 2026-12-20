@@ -14,7 +14,7 @@ class CardMetadataTest {
     @get:Rule val compose = createComposeRule()
 
     @Test
-    fun cardsShowStatusEpisodesAndYearWithoutMonth() {
+    fun onlyAnnouncementsShowStatusAndYear() {
         val announcement = PreviewData.heroes.first().copy(
             year = null, airedOn = "2027-04-12", airedOnPrecision = "day"
         )
@@ -27,8 +27,25 @@ class CardMetadataTest {
             }
         }
         compose.onNodeWithText("Анонс · 12 серий · 2027").assertExists()
-        compose.onNodeWithText("Онгоинг · 7 из 12 серий · 2026").assertExists()
-        compose.onNodeWithText("Вышел · 28 серий · 2023").assertExists()
+        compose.onNodeWithText("7 из 12 серий").assertExists()
+        compose.onNodeWithText("28 серий").assertExists()
+    }
+
+    @Test
+    fun nonTvFormatsPrecedeEpisodeCounts() {
+        val series = PreviewData.heroes.last()
+        compose.setContent {
+            YumeTheme {
+                Column {
+                    ListItemCard(series.copy(kind = "ona"), {})
+                    ListItemCard(series.copy(kind = "ova", episodes = 1), {}, compact = true)
+                    ListItemCard(series.copy(kind = "movie"), {})
+                }
+            }
+        }
+        compose.onNodeWithText("ONA · 28 серий").assertExists()
+        compose.onNodeWithText("OVA · 1 серия").assertExists()
+        compose.onNodeWithText("Фильм").assertExists()
     }
 
     @Test

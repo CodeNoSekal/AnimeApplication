@@ -6,6 +6,7 @@ sealed interface SessionState {
     data class Authenticated(
         val user: User,
         val generation: Long,
+        val fromRegistration: Boolean = false,
     ) : SessionState
 
     data object Unavailable : SessionState

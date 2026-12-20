@@ -13,12 +13,14 @@ data class MetaResponse(
     val yearFrom: Int,
     @param:Json(name = "year_to")
     val yearTo: Int,
+    val tags: List<GenreResponse> = emptyList(),
 )
 
 fun MetaResponse.toDomain() = Meta(
     genres = genres.map { it.toDomain() },
     yearFrom = yearFrom,
     yearTo = yearTo,
+    tags = tags.map { it.toDomain() },
 )
 
 @JsonClass(generateAdapter = true)

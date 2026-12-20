@@ -19,6 +19,8 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
     private val dispatcher = StandardTestDispatcher()
+    private val signedIn = SessionState.Authenticated(User(1, "test@example.com", true, "test", "Test", null, false), 1L)
+    private val sessions = MutableStateFlow<SessionState>(signedIn)
     private val homeData = HomeData(
         updated = "2026-10-20",
         hero = listOf(Anime(1, "Home", null, null, 2026, null, favorite = false, kind = "tv", episodes = 12, episodesAvailable = 12, genres = emptyList())),
@@ -34,6 +36,22 @@ class HomeViewModelTest {
     @After fun tearDown() {
         models.forEach { it.viewModelScope.cancel() }
         Dispatchers.resetMain()
+    }
+
+    @Test fun guestSkipsProgressAndLogoutClearsHistory() = runTest(dispatcher) {
+        sessions.value = SessionState.Guest
+        val vm = viewModel()
+        assertEquals(ProgressViewState.Hidden, vm.progressState.value)
+        vm.updateProgress()
+        runCurrent()
+        assertEquals(0, repository.progressCalls)
+        sessions.value = signedIn
+        runCurrent()
+        assertTrue(vm.progressState.value is ProgressViewState.Success)
+        sessions.value = SessionState.Guest
+        runCurrent()
+        assertEquals(ProgressViewState.Hidden, vm.progressState.value)
+        assertEquals(1, repository.progressCalls)
     }
 
     @Test fun `init loads home and progress`() = runTest(dispatcher) {
@@ -230,7 +248,7 @@ class HomeViewModelTest {
         assertFalse(vm.progressActionState.value.isBusy)
     }
 
-    private fun viewModel() = HomeViewModel(repository, repository).also(models::add)
+    private fun viewModel() = HomeViewModel(repository, repository, sessions).also(models::add)
 
     private inner class FakeRepository : MetaRepository, MeRepository {
         var homeCalls = 0

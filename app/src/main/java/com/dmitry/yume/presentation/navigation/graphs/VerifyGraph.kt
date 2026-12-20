@@ -28,7 +28,7 @@ fun NavGraphBuilder.verifyGraph(navController: NavController, showMessage: (Int)
                             inclusive = false,
                         )
                     } else {
-                        navController.popBackStack(Destinations.AUTH_GRAPH, inclusive = true)
+                        navController.popBackStack(Destinations.VERIFICATION_GRAPH, inclusive = true)
                     }
                 }
             )

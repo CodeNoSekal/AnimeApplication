@@ -7,6 +7,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -35,7 +39,22 @@ fun RootScreen(
 ) {
     val navController = rememberNavController()
 
-    val isAuthenticated = sessionState is SessionState.Authenticated
+    val session = sessionState as? SessionState.Authenticated
+    var prompted by rememberSaveable(session?.generation) { mutableStateOf(false) }
+    LaunchedEffect(session?.generation) {
+        if (session?.fromRegistration == true && !session.user.emailVerified && !prompted) {
+            if (navController.currentDestination?.route != Destinations.VERIFICATION) {
+                val fromAuth = navController.currentDestination?.hierarchy?.any {
+                    it.route == Destinations.AUTH_GRAPH
+                } == true
+                navController.navigate(Destinations.VERIFICATION_GRAPH) {
+                    if (fromAuth) popUpTo(Destinations.AUTH_GRAPH) { inclusive = true }
+                    launchSingleTop = true
+                }
+            }
+            prompted = true
+        }
+    }
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -60,6 +79,7 @@ fun RootScreen(
                 inTopLevelDestination &&
                 currentRoute != Destinations.FILTERS &&
                 currentRoute != Destinations.GENRES &&
+                currentRoute != Destinations.TAGS &&
                 currentRoute != Destinations.EDIT_PROFILE &&
                 currentRoute != Destinations.PROFILE_SETTINGS &&
                 currentRoute != Destinations.CHANGE_EMAIL &&

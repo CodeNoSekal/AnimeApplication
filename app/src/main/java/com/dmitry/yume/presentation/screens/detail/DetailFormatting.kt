@@ -62,6 +62,8 @@ fun detailEpisodeLabel(anime: AnimeDetailed): String? {
     val total = anime.episodesTotal?.takeIf { it > 0 }
     val available = anime.episodesAvailable?.takeIf { it >= 0 }
     return when {
+        anime.releaseStatus == "ongoing" && total == null && available != null && available > 0 ->
+            "$available из ? серий"
         available != null && total != null && available < total -> "$available из $total"
         available != null && available > 0 -> available.toString()
         total != null -> total.toString()

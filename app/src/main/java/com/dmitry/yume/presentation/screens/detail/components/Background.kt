@@ -11,8 +11,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.dmitry.yume.presentation.preview.PreviewData
+import com.dmitry.yume.presentation.preview.YumePreview
 
 @Composable
 fun BoxScope.Background(
@@ -40,4 +43,12 @@ fun BoxScope.Background(
                 )
             )
     )
+}
+
+@Preview(group = "Тайтл", locale = "ru", widthDp = 360)
+@Composable
+private fun BackgroundPreview() {
+    YumePreview {
+        Box(Modifier.height(300.dp)) { Background(PreviewData.heroes.first().posterUrl) }
+    }
 }

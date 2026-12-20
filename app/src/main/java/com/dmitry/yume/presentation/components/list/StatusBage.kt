@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dmitry.yume.domain.models.WatchStatus
 import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
@@ -25,6 +26,7 @@ import com.dmitry.yume.presentation.ui.theme.statusColor
 fun StatusBadge(
     status: WatchStatus?,
     modifier: Modifier,
+    compact: Boolean = false,
 ){
     if (status == null)
         return
@@ -38,6 +40,8 @@ fun StatusBadge(
         Text(
             text = status.label(),
             style = YumeType.xs.copy(
+                fontSize = if (compact) 9.sp else YumeType.xs.fontSize,
+                lineHeight = if (compact) 13.sp else YumeType.xs.lineHeight,
                 fontWeight = FontWeight.Bold,
                 shadow = Shadow(
                     color = Color.Black.copy(alpha = 0.65f),
@@ -47,7 +51,7 @@ fun StatusBadge(
             ),
             color = colors.textPrimary,
             modifier = Modifier
-                .padding(horizontal = 5.dp, vertical = 1.dp)
+                .padding(horizontal = if (compact) 4.dp else 5.dp, vertical = 1.dp)
         )
     }
 }

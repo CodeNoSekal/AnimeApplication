@@ -76,7 +76,7 @@ fun CollectionsScreen(
 }
 
 @Composable
-private fun CollectionsContent(
+internal fun CollectionsContent(
     animeByTab: Map<CollectionTab, Flow<PagingData<Anime>>>,
     onItemClick: (Int) -> Unit,
     onSearchClick: () -> Unit,
@@ -153,7 +153,8 @@ private fun CollectionsContent(
                 state = listState,
                 animeItems = animeItems,
                 onItemClick = onItemClick,
-                contentPadding = PaddingValues(0.dp)
+                contentPadding = PaddingValues(0.dp),
+                emptyContent = { EmptyCollection(tabs[page], onSearchClick) },
             )
         }
     }
@@ -177,5 +178,16 @@ private fun CollectionsPreview() {
             onItemClick = {},
             onSearchClick = {},
         )
+    }
+}
+
+@Preview(group = "Коллекции", name = "Новый аккаунт", locale = "ru", widthDp = 360, heightDp = 760)
+@Composable
+private fun EmptyCollectionsPreview() {
+    YumePreview {
+        val lists = remember {
+            CollectionTab.entries.associateWith { MutableStateFlow(PagingData.empty<Anime>()) }
+        }
+        CollectionsContent(lists, {}, {})
     }
 }

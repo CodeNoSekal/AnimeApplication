@@ -15,4 +15,8 @@ data class SearchOptions(
     val excludeWatchStatuses: List<WatchStatus> = emptyList(),
     val sort: String = "rating",
     val order: String = "desc",
+    val tagIds: List<Int> = emptyList(),
+    val excludeTagIds: List<Int> = emptyList(),
+    val anyGenre: Boolean = false,
+    val anyTag: Boolean = false,
 )

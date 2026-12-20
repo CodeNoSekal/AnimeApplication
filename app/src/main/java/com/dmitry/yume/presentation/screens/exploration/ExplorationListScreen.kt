@@ -3,6 +3,7 @@ package com.dmitry.yume.presentation.screens.exploration
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -42,6 +43,7 @@ private fun ExplorationListContent(
             animeItems = animeItems,
             onItemClick = onItemClick,
             contentPadding = innerPadding,
+            emptyContent = { Text("В этой подборке пока нет аниме") },
         )
     }
 }

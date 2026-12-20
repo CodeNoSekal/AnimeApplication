@@ -20,4 +20,5 @@ data class Anime(
     val myScore: Int? = null,
     val airedOn: String? = null,
     val airedOnPrecision: String? = null,
+    val tags: List<String> = emptyList(),
 )

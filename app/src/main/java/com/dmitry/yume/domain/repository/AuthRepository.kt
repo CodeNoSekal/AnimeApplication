@@ -37,8 +37,18 @@ enum class AuthErrorReason {
     Unknown,
 }
 
+data class DocumentVersions(
+    val terms: String,
+    val privacy: String,
+    val consent: String,
+    val termsUrl: String = "https://yumeanime.space/legal/$terms/",
+    val privacyUrl: String = "https://yumeanime.space/legal/$privacy/",
+    val consentUrl: String = "https://yumeanime.space/legal/$consent/",
+)
+
 interface AuthRepository {
-    suspend fun register(email: String, password: String, displayName: String) : AuthResult
+    suspend fun registrationDocuments(): ProfileDataResult<DocumentVersions>
+    suspend fun register(email: String, password: String, displayName: String, versions: DocumentVersions, ageConfirmed: Boolean) : AuthResult
     suspend fun login(email: String, password: String) : AuthResult
     suspend fun sendCode(): OperationResult
     suspend fun verifyEmail(code: String): AuthResult

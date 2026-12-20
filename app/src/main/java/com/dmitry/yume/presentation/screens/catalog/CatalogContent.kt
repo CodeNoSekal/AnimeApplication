@@ -139,6 +139,12 @@ private fun CatalogSessionContent(
         CatalogTopBar(
             onSearchClick,
             onSortClick = onSortClick,
+            labelCount = with(catalog.options.filters) {
+                genres.size + excludeGenres.size + tags.size + excludeTags.size +
+                    kinds.size + statuses.size + collections.size + excludeCollections.size +
+                    (if (yearFrom != null || yearTo != null) 1 else 0) +
+                    (if (minRating != null || maxRating != null) 1 else 0)
+            },
             onFiltersClick = {
                 onFiltersClick()
             },

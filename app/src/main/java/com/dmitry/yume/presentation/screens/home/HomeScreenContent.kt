@@ -69,7 +69,9 @@ internal fun HomeScreenContent(
                 ) { innerPadding ->
 
                     HomePlaceholder(
-                        contentPadding = innerPadding
+                        contentPadding = innerPadding,
+                        showProgress = progressData is ProgressViewState.Loading ||
+                            (progressData is ProgressViewState.Success && progressData.progress.items.isNotEmpty())
                     )
                 }
             }

@@ -149,7 +149,20 @@ class DetailViewModelTest {
         assertEquals(10, anime.score)
     }
 
-    private fun viewModel() = DetailViewModel(
+    @Test fun `guest skips personal requests and loads status on login`() = runTest(dispatcher) {
+        val sessions = MutableStateFlow<Long?>(null)
+        val model = viewModel(sessions)
+        advanceUntilIdle()
+        assertEquals(StatusViewState.Guest, model.statusState.value)
+        assertEquals(0, repository.statusReads)
+        sessions.value = 1L
+        advanceUntilIdle()
+        assertEquals(1, repository.statusReads)
+        assertEquals(StatusViewState.Success(repository.personal), model.statusState.value)
+    }
+
+    private fun viewModel(sessions: Flow<Long?> = kotlinx.coroutines.flow.flowOf(1L)) = DetailViewModel(
+        sessions = sessions,
         animeRepository = FakeAnimeRepository(),
         meRepository = repository,
         putScore = PutScoreUseCase(repository),
@@ -175,7 +188,11 @@ class DetailViewModelTest {
             }
             return result
         }
-        override suspend fun getStatus(id: Int) = publish(StatusResult.Success(personal))
+        var statusReads = 0
+        override suspend fun getStatus(id: Int): StatusResult {
+            statusReads++
+            return publish(StatusResult.Success(personal))
+        }
         override suspend fun putScore(id: Int, score: Int?): StatusResult {
             scoreCalls++
             return publish(scoreResponse(score))

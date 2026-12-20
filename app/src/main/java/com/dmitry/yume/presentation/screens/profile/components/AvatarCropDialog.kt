@@ -1,6 +1,7 @@
 package com.dmitry.yume.presentation.screens.profile.components
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,10 +21,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.canhub.cropper.CropImageView
+import com.dmitry.yume.R
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.ui.theme.YumeTheme
 import java.io.ByteArrayOutputStream
 
@@ -34,6 +39,7 @@ fun AvatarCropDialog(
     onCropped: (ByteArray) -> Unit,
     onError: (String) -> Unit,
 ) {
+    val preview = LocalInspectionMode.current
     var cropView by remember { mutableStateOf<CropImageView?>(null) }
     var isImageReady by remember { mutableStateOf(false) }
     var isCropping by remember { mutableStateOf(false) }
@@ -78,21 +84,25 @@ fun AvatarCropDialog(
                                     if (error == null) isImageReady = true
                                     else {
                                         isCropping = false
-                                        onError(error.localizedMessage ?: "Не удалось открыть изображение")
+                                        onError("Не удалось открыть изображение. Выберите другое фото.")
                                     }
                                 }
                                 setOnCropImageCompleteListener { _, result ->
                                     isCropping = false
                                     val bitmap = result.bitmap ?: result.getBitmap(context)
                                     if (result.error != null || bitmap == null) {
-                                        onError(result.error?.localizedMessage ?: "Не удалось обрезать изображение")
+                                        onError("Не удалось обрезать изображение. Попробуйте другое фото.")
                                     } else {
                                         val output = ByteArrayOutputStream()
                                         bitmap.compress(Bitmap.CompressFormat.JPEG, 90, output)
                                         onCropped(output.toByteArray())
                                     }
                                 }
-                                setImageUriAsync(uri)
+                                if (preview) {
+                                    setImageBitmap(BitmapFactory.decodeResource(context.resources, R.drawable.preview_frieren))
+                                } else {
+                                    setImageUriAsync(uri)
+                                }
                                 cropView = this
                             }
                         },
@@ -104,5 +114,13 @@ fun AvatarCropDialog(
                 }
             }
         }
+    }
+}
+
+@Preview(group = "Профиль", locale = "ru", widthDp = 360, heightDp = 720)
+@Composable
+private fun AvatarCropDialogPreview() {
+    YumePreview {
+        AvatarCropDialog(Uri.EMPTY, {}, {}, {})
     }
 }

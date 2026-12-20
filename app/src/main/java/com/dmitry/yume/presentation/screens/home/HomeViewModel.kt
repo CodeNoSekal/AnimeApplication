@@ -1,5 +1,7 @@
 package com.dmitry.yume.presentation.screens.home
 
+import com.dmitry.yume.domain.models.SessionState
+import com.dmitry.yume.domain.repository.AuthRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dmitry.yume.domain.repository.HomeResult
@@ -19,12 +21,21 @@ import kotlinx.coroutines.Job
 import javax.inject.Inject
 
 @HiltViewModel
-class HomeViewModel @Inject constructor(
+class HomeViewModel internal constructor(
     private val meRepository: MeRepository,
     private val metaRepository: MetaRepository,
+    private val sessions: StateFlow<SessionState>,
 ) : ViewModel() {
 
-    private val _progressState = MutableStateFlow<ProgressViewState>(ProgressViewState.Loading)
+    @Inject constructor(me: MeRepository, meta: MetaRepository, auth: AuthRepository) :
+        this(me, meta, auth.sessionState)
+
+    private fun generation() = (sessions.value as? SessionState.Authenticated)?.generation
+    private var activeGeneration = generation()
+    private var actionJob: Job? = null
+    private val _progressState = MutableStateFlow<ProgressViewState>(
+        if (activeGeneration == null) ProgressViewState.Hidden else ProgressViewState.Loading
+    )
     val progressState: StateFlow<ProgressViewState> = _progressState.asStateFlow()
     private val _progressActionState = MutableStateFlow(ProgressActionState())
     val progressActionState = _progressActionState.asStateFlow()
@@ -38,7 +49,7 @@ class HomeViewModel @Inject constructor(
 
         progressJob?.cancel()
         _progressActionState.value = ProgressActionState(removingAnimeId = animeId)
-        viewModelScope.launch {
+        actionJob = viewModelScope.launch {
             when (val result = meRepository.clearProgress(animeId)) {
                 OperationResult.Success -> {
                     _progressActionState.value = ProgressActionState()
@@ -64,7 +75,7 @@ class HomeViewModel @Inject constructor(
 
         progressJob?.cancel()
         _progressActionState.value = ProgressActionState(isClearingAll = true)
-        viewModelScope.launch {
+        actionJob = viewModelScope.launch {
             when (val result = meRepository.clearAllProgress()) {
                 OperationResult.Success -> {
                     _progressActionState.value = ProgressActionState()
@@ -110,6 +121,20 @@ class HomeViewModel @Inject constructor(
 
     init {
         load()
+        viewModelScope.launch {
+            sessions.collect { session ->
+                val next = (session as? SessionState.Authenticated)?.generation
+                if (activeGeneration == next) return@collect
+                activeGeneration = next
+                progressJob?.cancel()
+                actionJob?.cancel()
+                homeJob?.cancel()
+                _progressActionState.value = ProgressActionState()
+                _progressState.value = if (next == null) ProgressViewState.Hidden else ProgressViewState.Loading
+                _homeState.value = HomeViewState.Loading
+                load()
+            }
+        }
     }
 
     fun load() {
@@ -136,6 +161,7 @@ class HomeViewModel @Inject constructor(
     }
 
     fun updateProgress() {
+        if (activeGeneration == null || activeGeneration != generation()) return
         if (!_progressActionState.value.isBusy && progressJob?.isActive != true) {
             progressJob = viewModelScope.launch {
                 if (_progressState.value !is ProgressViewState.Success) {

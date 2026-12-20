@@ -1,7 +1,12 @@
 package com.dmitry.yume.presentation.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.CircularProgressIndicator
+import com.dmitry.yume.presentation.components.BackTopBar
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -23,6 +28,28 @@ import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
 @Composable
+internal fun PageStatus(
+    page: String,
+    onBack: () -> Unit,
+    title: String? = null,
+    message: String? = null,
+    onRetry: (() -> Unit)? = null,
+) {
+    Scaffold(topBar = { BackTopBar(page, onBack) }) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+            if (title == null) CircularProgressIndicator()
+            else ErrorScreen(title = title, message = message, onRetry = onRetry)
+        }
+    }
+}
+
+@Preview(group = "Плеер", locale = "ru", widthDp = 360, heightDp = 640)
+@Composable
+private fun PlayerLoadingPreview() {
+    YumePreview { PageStatus("Плеер", {}) }
+}
+
+@Composable
 fun ErrorScreen(
     modifier: Modifier = Modifier,
     title: String,
@@ -32,7 +59,8 @@ fun ErrorScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, alignment = Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

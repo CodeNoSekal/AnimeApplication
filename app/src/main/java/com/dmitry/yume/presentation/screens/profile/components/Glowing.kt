@@ -10,7 +10,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.dmitry.yume.presentation.preview.YumePreview
 
 @Composable
 fun Glowing() {
@@ -29,4 +31,12 @@ fun Glowing() {
                 )
             )
     )
+}
+
+@Preview(group = "Профиль", locale = "ru", widthDp = 360)
+@Composable
+private fun GlowingPreview() {
+    YumePreview {
+        Glowing()
+    }
 }

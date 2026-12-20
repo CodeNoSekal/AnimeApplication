@@ -23,6 +23,9 @@ object Destinations {
 
     const val FILTERS = "filters"
     const val GENRES = "genres"
+    const val TAGS = "tags"
+    const val LABEL_NAME = "catalog_label"
+    const val LABEL_TAG = "catalog_label_tag"
 
 
     const val AUTH_GRAPH = "auth_graph"
@@ -56,7 +59,6 @@ object ExplorationList {
 object PlaybackDestination {
     const val GRAPH = "player_graph"
     const val SCREEN = "player"
-    const val EPISODE_PICKER = "episodes"
     const val ANIME_ID = "animeId"
 
     fun routePattern() = "$GRAPH/{$ANIME_ID}"

@@ -17,7 +17,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
@@ -45,4 +47,12 @@ fun Description(description: String?) {
         color = colors.textPrimary,
         onTextLayout = { if (!expanded) canExpand = it.hasVisualOverflow }
     )
+}
+
+@Preview(group = "Тайтл", locale = "ru", widthDp = 360)
+@Composable
+private fun DescriptionPreview() {
+    YumePreview {
+        Description("Эльфийка Фрирен отправляется в новое путешествие.")
+    }
 }

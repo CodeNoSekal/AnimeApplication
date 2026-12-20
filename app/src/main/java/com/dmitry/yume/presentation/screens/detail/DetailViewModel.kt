@@ -12,6 +12,11 @@ import com.dmitry.yume.domain.usecase.PutScoreUseCase
 import com.dmitry.yume.presentation.navigation.Details
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import com.dmitry.yume.domain.models.SessionState
+import com.dmitry.yume.domain.repository.AuthRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,12 +28,23 @@ import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 @HiltViewModel
-class DetailViewModel @Inject constructor(
+class DetailViewModel internal constructor(
     private val animeRepository: AnimeRepository,
     private val meRepository: MeRepository,
     private val putScore: PutScoreUseCase,
-    savedStateHandle: SavedStateHandle
+    savedStateHandle: SavedStateHandle,
+    sessions: Flow<Long?>,
 ) : ViewModel() {
+    @Inject constructor(
+        animeRepository: AnimeRepository,
+        meRepository: MeRepository,
+        putScore: PutScoreUseCase,
+        savedStateHandle: SavedStateHandle,
+        auth: AuthRepository,
+    ) : this(animeRepository, meRepository, putScore, savedStateHandle,
+        auth.sessionState.map { (it as? SessionState.Authenticated)?.generation }
+    )
+
     private val currentId: Int = checkNotNull(savedStateHandle.get<Int>(Details.ANIME_ID))
     private val updates = meRepository.libraryUpdates
     private val _state = MutableStateFlow<DetailViewState>(DetailViewState.Loading)
@@ -51,7 +67,8 @@ class DetailViewModel @Inject constructor(
 
     private val _statusState = MutableStateFlow<StatusViewState>(StatusViewState.Loading)
     val statusState = combine(_statusState, updates) { loaded, personalStates ->
-        personalStates[currentId]?.let { StatusViewState.Success(it) } ?: loaded
+        if (loaded == StatusViewState.Guest) loaded
+        else personalStates[currentId]?.let { StatusViewState.Success(it) } ?: loaded
     }.stateIn(viewModelScope, SharingStarted.Eagerly, StatusViewState.Loading)
 
     private val _actionState = MutableStateFlow(DetailActionState())
@@ -61,7 +78,15 @@ class DetailViewModel @Inject constructor(
     private val statusMutationMutex = Mutex()
     private var loadJob: Job? = null
 
-    init { load() }
+    init {
+        viewModelScope.launch {
+            sessions.distinctUntilChanged().collect { generation ->
+                _statusState.value = if (generation == null) StatusViewState.Guest else StatusViewState.Loading
+                _scoreEditor.value = ScoreEditorState()
+                load()
+            }
+        }
+    }
 
     fun load() {
         loadJob?.cancel()
@@ -72,6 +97,7 @@ class DetailViewModel @Inject constructor(
                 is AnimeDetailResult.Error ->
                     if (_state.value !is DetailViewState.Success) _state.value = DetailViewState.Error(result.error)
             }
+            if (_statusState.value == StatusViewState.Guest) return@launch
             statusMutationMutex.withLock {
                 when (val result = meRepository.getStatus(currentId)) {
                     is StatusResult.Success -> _statusState.value = StatusViewState.Success(result.status)
@@ -114,7 +140,7 @@ class DetailViewModel @Inject constructor(
     }
 
     private fun mutate(closeScoreOnSuccess: Boolean = false, request: suspend () -> StatusResult) {
-        if (_actionState.value.isSaving) return
+        if (_actionState.value.isSaving || _statusState.value == StatusViewState.Guest) return
         _actionState.value = DetailActionState(isSaving = true)
         viewModelScope.launch {
             try {

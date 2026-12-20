@@ -1,5 +1,7 @@
 package com.dmitry.yume.presentation.screens.catalog
 
+import com.dmitry.yume.domain.models.SessionState
+import com.dmitry.yume.domain.repository.AuthRepository
 import com.dmitry.yume.domain.models.WatchStatus
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -22,11 +24,14 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class CatalogViewModel @Inject constructor(
+class CatalogViewModel internal constructor(
     private val animeRepository: AnimeRepository,
     private val metaRepository: MetaRepository,
     meRepository: MeRepository,
+    val session: StateFlow<SessionState>,
 ) : ViewModel() {
+    @Inject constructor(anime: AnimeRepository, meta: MetaRepository, me: MeRepository, auth: AuthRepository) :
+        this(anime, meta, me, auth.sessionState)
 
     private val _genresState = MutableStateFlow<GenresViewState>(GenresViewState.Loading)
     private val _draftFilters = MutableStateFlow(FilterOptions())
@@ -44,7 +49,7 @@ class CatalogViewModel @Inject constructor(
         load()
     }
 
-    private fun load() {
+    fun load() {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             _genresState.value = GenresViewState.Loading
@@ -94,24 +99,30 @@ class CatalogViewModel @Inject constructor(
         setCatalogOptions(_catalog.value.options.copy(sorting = value))
     }
 
-    fun assignGenre(id: Int) {
-        _draftFilters.update { options ->
-            when(id) {
-                in options.genres -> options.copy(
-                    genres = options.genres - id,
-                    excludeGenres = options.excludeGenres + id
-                )
-                in options.excludeGenres -> options.copy(
-                    genres = options.genres - id,
-                    excludeGenres = options.excludeGenres - id
-                )
-                else -> options.copy(
-                    genres = options.genres + id,
-                    excludeGenres = options.excludeGenres - id
-                )
-            }
+    fun assignGenre(id: Int) = assignLabel(id, false)
+
+    fun assignLabel(id: Int, tag: Boolean) {
+        _draftFilters.update { filters ->
+            val included = if (tag) filters.tags else filters.genres
+            val excluded = if (tag) filters.excludeTags else filters.excludeGenres
+            val nextIncluded = if (id in included || id in excluded) included - id else included + id
+            val nextExcluded = if (id in included) excluded + id else excluded - id
+            if (tag) filters.copy(tags = nextIncluded, excludeTags = nextExcluded)
+            else filters.copy(genres = nextIncluded, excludeGenres = nextExcluded)
         }
     }
+
+    fun setMatchMode(tag: Boolean, any: Boolean) {
+        _draftFilters.update {
+            if (tag) it.copy(anyTag = any) else it.copy(anyGenre = any)
+        }
+    }
+
+    fun selectLabel(id: Int, tag: Boolean) {
+        _draftFilters.value = if (tag) FilterOptions(tags = setOf(id)) else FilterOptions(genres = setOf(id))
+        applyFilters()
+    }
+
     fun assignType(kind: AnimeKind) {
         _draftFilters.update { options ->
             when(kind) {
@@ -139,6 +150,7 @@ class CatalogViewModel @Inject constructor(
     }
 
     fun assignCollection(collection: WatchStatus) {
+        if (session.value !is SessionState.Authenticated) return
         _draftFilters.update { options ->
             when(collection) {
                 in options.collections -> options.copy(
@@ -157,21 +169,34 @@ class CatalogViewModel @Inject constructor(
         }
     }
 
+    fun beginEditing() {
+        _draftFilters.value = catalog.value.options.filters
+    }
+
+    fun setYears(from: Int?, to: Int?) {
+        _draftFilters.update { it.copy(yearFrom = from, yearTo = to) }
+    }
+
+    fun setRating(min: Double?, max: Double?) {
+        _draftFilters.update { it.copy(minRating = min, maxRating = max) }
+    }
+
+    suspend fun countMatches(filters: FilterOptions): Int? =
+        animeRepository.getAnimeCount(catalog.value.options.copy(filters = filters).toDomain())
+
     fun applyFilters() {
+        if (_draftFilters.value.yearError != null) return
         setCatalogOptions(_catalog.value.options.copy(filters = _draftFilters.value))
     }
 
     fun dropFilters() {
         _draftFilters.value = FilterOptions()
-        setCatalogOptions(_catalog.value.options.copy(filters = FilterOptions()))
     }
 
-    fun dropGenres() {
+    fun clearLabels(tag: Boolean) {
         _draftFilters.update {
-            it.copy(
-                genres = emptySet(),
-                excludeGenres = emptySet()
-            )
+            if (tag) it.copy(tags = emptySet(), excludeTags = emptySet(), anyTag = false)
+            else it.copy(genres = emptySet(), excludeGenres = emptySet(), anyGenre = false)
         }
     }
 }

@@ -15,12 +15,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.R
 import com.dmitry.yume.domain.models.AnimeDetailed
+import com.dmitry.yume.presentation.preview.PreviewData
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.detail.detailPlaybackLabel
-import com.dmitry.yume.presentation.ui.theme.YumeType
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
+import com.dmitry.yume.presentation.ui.theme.YumeType
 
 @Composable
 fun PlayButton(
@@ -62,5 +65,13 @@ fun PlayButton(
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
         }
+    }
+}
+
+@Preview(group = "Тайтл", locale = "ru", widthDp = 360)
+@Composable
+private fun PlayButtonPreview() {
+    YumePreview {
+        PlayButton({}, PreviewData.detail)
     }
 }

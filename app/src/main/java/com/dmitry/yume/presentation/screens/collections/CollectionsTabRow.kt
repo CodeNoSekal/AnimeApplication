@@ -1,7 +1,5 @@
 package com.dmitry.yume.presentation.screens.collections
 
-import com.dmitry.yume.presentation.ui.theme.label
-import com.dmitry.yume.presentation.ui.theme.statusColor
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.MaterialTheme
@@ -12,10 +10,14 @@ import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.ui.theme.YumeTheme
 import com.dmitry.yume.presentation.ui.theme.YumeType
+import com.dmitry.yume.presentation.ui.theme.label
+import com.dmitry.yume.presentation.ui.theme.statusColor
 import kotlin.time.Duration.Companion.milliseconds
 
 
@@ -66,5 +68,13 @@ fun CollectionsTabRow(
                 unselectedContentColor = YumeTheme.colors.textPrimary
             )
         }
+    }
+}
+
+@Preview(group = "Коллекции", locale = "ru", widthDp = 360)
+@Composable
+private fun CollectionsTabRowPreview() {
+    YumePreview {
+        CollectionsTabRow(CollectionTab.entries, 0, {})
     }
 }

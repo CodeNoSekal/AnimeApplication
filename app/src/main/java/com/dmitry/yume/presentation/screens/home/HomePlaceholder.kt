@@ -37,7 +37,7 @@ import com.dmitry.yume.presentation.ui.theme.YumeType
 
 
 @Composable
-internal fun HomePlaceholder(contentPadding: PaddingValues) {
+internal fun HomePlaceholder(contentPadding: PaddingValues, showProgress: Boolean) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -47,7 +47,7 @@ internal fun HomePlaceholder(contentPadding: PaddingValues) {
     ) {
         HeroPlaceholder(contentPadding)
 
-        ContinuePlaceholder()
+        if (showProgress) ContinuePlaceholder()
 
         RankingPlaceholder()
     }

@@ -23,6 +23,10 @@ import retrofit2.http.Query
 
 interface AuthApi {
     @NoAuth
+    @GET("legal/documents")
+    suspend fun documents(): com.dmitry.yume.data.response.LegalDocumentsResponse
+
+    @NoAuth
     @POST("auth/login")
     suspend fun login(
         @Body loginRequest: LoginRequest

@@ -36,13 +36,21 @@ data class OptionsRequest(
     @param:Json(name = "sort")
     val sort: String = "rating",
     @param:Json(name = "order")
-    val order: String = "desc"
+    val order: String = "desc",
+    @param:Json(name = "tag_ids") val tagIds: List<Int>? = null,
+    @param:Json(name = "exclude_tag_ids") val excludeTagIds: List<Int>? = null,
+    @param:Json(name = "any_genre") val anyGenre: Boolean = false,
+    @param:Json(name = "any_tag") val anyTag: Boolean = false,
 ) {
     companion object {
         fun from(options: SearchOptions): OptionsRequest =
             OptionsRequest(
                 genreIds = options.genreIds.takeIf { it.isNotEmpty() },
                 excludeGenreIds = options.excludeGenreIds.takeIf { it.isNotEmpty() },
+                tagIds = options.tagIds.takeIf { it.isNotEmpty() },
+                excludeTagIds = options.excludeTagIds.takeIf { it.isNotEmpty() },
+                anyGenre = options.anyGenre,
+                anyTag = options.anyTag,
                 yearFrom = options.yearFrom,
                 yearTo = options.yearTo,
                 statuses = options.statuses.takeIf { it.isNotEmpty() },

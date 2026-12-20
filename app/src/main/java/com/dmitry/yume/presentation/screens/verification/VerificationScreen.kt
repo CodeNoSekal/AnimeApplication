@@ -53,10 +53,6 @@ fun VerificationScreen(
         }
     }
 
-    LaunchedEffect(Unit) {
-        viewModel.requestCode()
-    }
-
     VerificationContent(
         state = state,
         onCodeChange = viewModel::onCodeChange,
@@ -66,7 +62,7 @@ fun VerificationScreen(
 }
 
 @Composable
-private fun VerificationContent(
+internal fun VerificationContent(
     state: VerificationViewState,
     onCodeChange: (String) -> Unit,
     onSubmit: () -> Unit,
@@ -88,7 +84,7 @@ private fun VerificationContent(
                             Color.Transparent,
                         ),
                         center = Offset(x = Float.POSITIVE_INFINITY * 0.7f, y = 0f),
-                        radius = 900f
+                        radius = with(androidx.compose.ui.platform.LocalDensity.current) { 360.dp.toPx() }
                     )
                 )
         )
@@ -100,10 +96,16 @@ private fun VerificationContent(
                 .padding(horizontal = 26.dp)
                 .padding(top = 64.dp, bottom = 28.dp)
         ) {
-            Text("Введите код",
+            Text("Подтвердите почту",
+                color = MaterialTheme.colorScheme.onBackground,
                 style = MaterialTheme.typography.displaySmall)
             Spacer(Modifier.height(10.dp))
-            Text("Вам на почту был выслан код подтверждения.",
+            val address = state.email.ifBlank { "вашу почту" }
+            Text(when {
+                state.sending -> "Отправляем код на $address"
+                state.sent -> "Введите шестизначный код из письма на $address"
+                else -> "Для подтверждения нужен код из письма на $address"
+            },
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.widthIn(max = 300.dp)
@@ -112,7 +114,7 @@ private fun VerificationContent(
 
             YumeTextField(
                 value = state.code, onValueChange = onCodeChange,
-                placeholder = "Код", leadingIcon = R.drawable.key_24,
+                placeholder = "Код из письма", leadingIcon = R.drawable.key_24,
                 keyboardType = KeyboardType.NumberPassword,
                 isError = state.codeError != null, errorText = state.codeError
             )
@@ -139,18 +141,18 @@ private fun VerificationContent(
             }
 
             Spacer(Modifier.height(28.dp))
-            Row(
+            if (!state.sending) Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
                 modifier = Modifier.padding(horizontal = 0.dp)
             ) {
-                Text("Не пришёл код? ",
+                Text(if (state.sent) "Не пришёл код? " else "",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text("Прислать повторно",
+                Text(if (state.sent) "Прислать повторно" else "Запросить код",
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.clickable { onRequestCode() }
+                    modifier = Modifier.clickable(enabled = !state.isLoading) { onRequestCode() }
                 )
             }
 
@@ -163,7 +165,7 @@ private fun VerificationContent(
 private fun VerificationPreview() {
     YumePreview {
         VerificationContent(
-            state = VerificationViewState(code = "1234", codeError = "Неверный код"),
+            state = VerificationViewState(email = "mira@example.com", sent = true),
             onCodeChange = {},
             onSubmit = {},
             onRequestCode = {},

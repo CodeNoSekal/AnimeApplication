@@ -4,6 +4,7 @@ data class Meta(
     val genres: List<Genre>,
     val yearFrom: Int,
     val yearTo: Int,
+    val tags: List<Genre> = emptyList(),
 )
 
 data class Genre(

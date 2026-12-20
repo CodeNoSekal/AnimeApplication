@@ -12,8 +12,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.domain.models.Provider
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.player.PlaybackViewState
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
@@ -52,5 +54,13 @@ fun ProviderButton(
                 style = YumeType.bodyMedium
             )
         }
+    }
+}
+
+@Preview(group = "Плеер", locale = "ru", widthDp = 360)
+@Composable
+private fun ProviderButtonPreview() {
+    YumePreview {
+        ProviderButton({}, Provider.Libria, Modifier, playbackState = PlaybackViewState())
     }
 }

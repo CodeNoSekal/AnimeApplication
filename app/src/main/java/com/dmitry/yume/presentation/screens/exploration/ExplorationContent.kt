@@ -32,12 +32,12 @@ fun ExplorationContent(
         verticalArrangement = Arrangement.spacedBy(16.dp),
  
     ) {
-        SeasonPager(
+        if (exploreData.seasons.isNotEmpty()) SeasonPager(
             seasons = exploreData.seasons,
             onSeasonClick = onSeasonClick,
         )
 
-        Sections(
+        if (exploreData.sections.isNotEmpty()) Sections(
             modifier = Modifier
                 .padding(horizontal = 12.dp),
             sections = exploreData.sections,

@@ -10,8 +10,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.dmitry.yume.domain.models.AppError
 import com.dmitry.yume.presentation.navigation.Details
+import com.dmitry.yume.presentation.navigation.Destinations
 import com.dmitry.yume.presentation.navigation.PlaybackDestination
-import com.dmitry.yume.presentation.screens.ErrorScreen
+import com.dmitry.yume.presentation.screens.PageStatus
 import com.dmitry.yume.presentation.screens.detail.DetailScreen
 import com.dmitry.yume.presentation.screens.detail.DetailPlaceholder
 import com.dmitry.yume.presentation.screens.detail.DetailViewModel
@@ -47,6 +48,14 @@ fun NavGraphBuilder.detailsComposable(parent: String, navController: NavControll
                     onScoreSave = viewModel::saveScore,
                     onErrorDismiss = viewModel::dismissActionError,
                     onRetryPersonal = viewModel::load,
+                    onLabelClick = { name, tag ->
+                        navController.navigate(Destinations.CATALOG_GRAPH)
+                        navController.currentBackStackEntry?.savedStateHandle?.apply {
+                            set(Destinations.LABEL_TAG, tag)
+                            set(Destinations.LABEL_NAME, name)
+                        }
+                    },
+                    onLoginClick = { navController.navigate(Destinations.AUTH_GRAPH) { launchSingleTop = true } },
                     onRelationClick = { id ->
                         navController.navigate(Details.build(parent, id)) }
                 )
@@ -59,7 +68,8 @@ fun NavGraphBuilder.detailsComposable(parent: String, navController: NavControll
                     AppError.Unknown      -> "Не удалось загрузить страницу" to null
                 }
 
-                ErrorScreen(
+                PageStatus(
+                    page = "Об аниме", onBack = { navController.popBackStack() },
                     title = title,
                     message = message,
                     onRetry = if (state.error == AppError.NotFound) null else viewModel::load

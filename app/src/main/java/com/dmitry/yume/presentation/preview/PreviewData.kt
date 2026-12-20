@@ -168,6 +168,7 @@ object PreviewData {
         duration = 24,
         genres = listOf("Экшен", "Сверхъестественное", "Драма"),
         studios = listOf("MAPPA"),
+        tags = listOf("Магия", "Проклятия", "Сражения", "Школа", "Дружба", "Демоны"),
         relations = listOf(listCards[2]),
         kind = "tv",
         releaseStatus = "ongoing",

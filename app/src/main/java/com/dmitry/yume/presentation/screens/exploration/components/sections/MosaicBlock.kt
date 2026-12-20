@@ -10,8 +10,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.domain.models.Section
+import com.dmitry.yume.presentation.preview.PreviewData
+import com.dmitry.yume.presentation.preview.YumePreview
 
 @Composable
 fun MosaicBlock(
@@ -55,5 +58,13 @@ fun MosaicBlock(
                 onSectionClick = onSectionClick
             )
         }
+    }
+}
+
+@Preview(group = "Подборки", locale = "ru", widthDp = 360)
+@Composable
+private fun MosaicBlockPreview() {
+    YumePreview {
+        MosaicBlock(PreviewData.sections.take(3), {})
     }
 }

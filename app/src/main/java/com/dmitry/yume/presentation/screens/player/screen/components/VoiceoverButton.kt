@@ -19,8 +19,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.R
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.detail.StatusViewState
 import com.dmitry.yume.presentation.screens.player.PlaybackViewState
 import com.dmitry.yume.presentation.ui.theme.YumeTheme
@@ -60,5 +62,13 @@ fun VoiceoverButton(
                 style = YumeType.xs,
                 color = colors.textMuted)
         }
+    }
+}
+
+@Preview(group = "Плеер", locale = "ru", widthDp = 360)
+@Composable
+private fun VoiceoverButtonPreview() {
+    YumePreview {
+        VoiceoverButton({}, PlaybackViewState(selectedVoiceover = "AniLibria"))
     }
 }

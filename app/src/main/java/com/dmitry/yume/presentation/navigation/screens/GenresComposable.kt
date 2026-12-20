@@ -10,27 +10,16 @@ import com.dmitry.yume.presentation.screens.catalog.CatalogViewModel
 import com.dmitry.yume.presentation.screens.catalog.filters.GenresScreen
 
 fun NavGraphBuilder.genresComposable(navController: NavController){
-    composable(
-        route = Destinations.GENRES
-    ) { backStackEntry ->
-
-        val parentEntry = remember(backStackEntry) {
-            navController.getBackStackEntry(Destinations.CATALOG_GRAPH)
+    for (route in listOf(Destinations.GENRES, Destinations.TAGS)) {
+        composable(route) { entry ->
+            val parent = remember(entry) { navController.getBackStackEntry(Destinations.CATALOG_GRAPH) }
+            val model: CatalogViewModel = hiltViewModel(parent)
+            GenresScreen(
+                tag = route == Destinations.TAGS,
+                catalogViewModel = model,
+                onBackClick = { navController.popBackStack() },
+                navigateToCatalog = { navController.popBackStack(Destinations.CATALOG, false) }
+            )
         }
-
-        val catalogViewModel: CatalogViewModel = hiltViewModel(parentEntry)
-
-        GenresScreen(
-            catalogViewModel = catalogViewModel,
-            onBackClick = {
-                navController.popBackStack()
-            },
-            navigateToCatalog = {
-                navController.popBackStack(
-                    route = Destinations.CATALOG,
-                    inclusive = false,
-                )
-            }
-        )
     }
 }

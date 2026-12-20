@@ -24,7 +24,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.dmitry.yume.R
+import com.dmitry.yume.presentation.preview.YumePreview
 
 @Composable
 fun YumeTextField(
@@ -94,5 +97,13 @@ fun YumeTextField(
                 modifier = Modifier.padding(start = 12.dp, top = 4.dp)
             )
         }
+    }
+}
+
+@Preview(group = "Авторизация", locale = "ru", widthDp = 360)
+@Composable
+private fun YumeTextFieldPreview() {
+    YumePreview {
+        YumeTextField("", {}, "Имя", R.drawable.user_24)
     }
 }

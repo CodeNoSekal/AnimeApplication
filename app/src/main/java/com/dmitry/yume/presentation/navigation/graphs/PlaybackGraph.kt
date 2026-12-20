@@ -14,7 +14,7 @@ import com.dmitry.yume.domain.models.AppError
 import com.dmitry.yume.presentation.navigation.PlaybackDestination
 import com.dmitry.yume.presentation.navigation.Destinations
 import com.dmitry.yume.presentation.navigation.Details
-import com.dmitry.yume.presentation.screens.ErrorScreen
+import com.dmitry.yume.presentation.screens.PageStatus
 import com.dmitry.yume.presentation.screens.player.PlaybackCatalogState
 import com.dmitry.yume.presentation.screens.player.PlaybackViewModel
 import com.dmitry.yume.presentation.screens.player.screen.PlaybackScreen
@@ -36,9 +36,9 @@ fun NavGraphBuilder.playbackGraph(navController: NavController) {
             val animeDetails by viewModel.animeDetails.collectAsStateWithLifecycle()
 
             when (val state = catalogState) {
-                is PlaybackCatalogState.Loading -> {
-
-                }
+                is PlaybackCatalogState.Loading -> PageStatus(
+                    page = "Плеер", onBack = { navController.popBackStack() }
+                )
                 is PlaybackCatalogState.Success -> {
                     PlaybackScreen(
                         playbackCatalog = (catalogState as PlaybackCatalogState.Success).playbackCatalog,
@@ -51,7 +51,6 @@ fun NavGraphBuilder.playbackGraph(navController: NavController) {
                         onPreviousEpisodeClick = viewModel::previousEpisode,
                         onNextEpisodeClick = viewModel::nextEpisode,
                         onRefreshStream = viewModel::resolveSelectedPlayback,
-                        onEpisodeClick = { navController.navigate(PlaybackDestination.EPISODE_PICKER)},
                         onBackClick = { navController.popBackStack() },
                         onRelatedTitleClick = { animeId ->
                             navController.navigate(Details.build(Destinations.HOME, animeId))
@@ -62,12 +61,13 @@ fun NavGraphBuilder.playbackGraph(navController: NavController) {
                 is PlaybackCatalogState.Error -> {
                     val (title, message) = when (state.error) {
                         AppError.NoConnection -> "Нет подключения" to "Проверьте интернет и попробуйте ещё раз"
-                        AppError.NotFound     -> "Серии не найдены" to "Для этого тайтла пока нет доступных серий"
+                        AppError.NotFound     -> (state.reason ?: "Нет доступных серий") to null
                         AppError.Server       -> "Сервер недоступен" to "Попробуйте немного позже"
                         AppError.Unknown      -> "Не удалось загрузить плеер" to null
                     }
 
-                    ErrorScreen(
+                    PageStatus(
+                        page = "Плеер", onBack = { navController.popBackStack() },
                         title = title,
                         message = message,
                         onRetry = if (state.error == AppError.NotFound) null else viewModel::load

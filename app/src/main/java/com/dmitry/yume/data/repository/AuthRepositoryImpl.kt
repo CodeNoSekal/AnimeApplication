@@ -18,6 +18,7 @@ import com.dmitry.yume.data.toAppError
 import com.dmitry.yume.domain.models.AppError
 import com.dmitry.yume.domain.models.SessionState
 import com.dmitry.yume.domain.repository.AuthErrorReason
+import com.dmitry.yume.domain.repository.DocumentVersions
 import com.dmitry.yume.domain.repository.AuthRepository
 import com.dmitry.yume.domain.repository.AuthResult
 import com.dmitry.yume.domain.repository.OperationResult
@@ -28,7 +29,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
+import com.squareup.moshi.Moshi
 import retrofit2.HttpException
 import java.io.IOException
 import javax.inject.Inject
@@ -69,14 +70,28 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun registrationDocuments(): ProfileDataResult<DocumentVersions> = try {
+        val versions = authApi.documents().versions()
+        if (versions == null) ProfileDataResult.Error("Регистрация временно недоступна. Документы ещё не опубликованы.")
+        else ProfileDataResult.Success(versions)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        ProfileDataResult.Error("Не удалось загрузить документы. Проверьте подключение и попробуйте снова.")
+    }
+
     override suspend fun register(
         email: String,
         password: String,
-        displayName: String
+        displayName: String,
+        versions: DocumentVersions,
+        ageConfirmed: Boolean,
     ): AuthResult =
         safeAuthCall {
-            val response = authApi.register(RegisterRequest(email, password, displayName))
-            persist(response)
+            val response = authApi.register(RegisterRequest(
+                email, password, displayName, versions.terms, versions.privacy, versions.consent, ageConfirmed
+            ))
+            persist(response, fromRegistration = true)
             AuthResult.EmailNotVerified
         }
 
@@ -89,12 +104,26 @@ class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun sendCode(): OperationResult =
         try {
-            verificationApi.sendCode()
-            OperationResult.Success
+            val session = sessionManager.sessionState.value as? SessionState.Authenticated
+            when (verificationApi.sendCode().status) {
+                "sent" -> OperationResult.Success
+                "already_verified" -> {
+                    session?.let { sessionManager.updateAuthenticatedUser(it.generation) { user ->
+                        user.copy(emailVerified = true)
+                    } }
+                    OperationResult.Success
+                }
+                else -> OperationResult.Error("Не удалось отправить код. Попробуйте ещё раз")
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            OperationResult.Error(e.operationMessage("Не удалось отправить код"))
+            val message = when {
+                e is IOException -> "Проверьте подключение к интернету и запросите код снова"
+                e is HttpException && e.code() == 429 -> "Код запрашивали слишком часто. Попробуйте чуть позже"
+                else -> "Не удалось отправить код. Попробуйте ещё раз"
+            }
+            OperationResult.Error(message)
         }
 
     override suspend fun verifyEmail(code: String): AuthResult =
@@ -234,15 +263,16 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
-    private suspend fun persist(response: AuthResponse) {
+    private suspend fun persist(response: AuthResponse, fromRegistration: Boolean = false) {
         val user = response.user?.toDomain()
         sessionManager.establishSession(
             tokens = StoredTokens(response.accessToken, response.refreshToken),
-            user = user
+            user = user,
+            fromRegistration = fromRegistration,
         )
 
         if (user == null) {
-            validateSession()
+            withContext(NonCancellable) { validateSession() }
         }
     }
 
@@ -297,16 +327,14 @@ class AuthRepositoryImpl @Inject constructor(
         AuthErrorReason.InvalidCredentials -> "Неверная почта или пароль"
         AuthErrorReason.EmailAlreadyUsed -> "Эта почта уже зарегистрирована"
         AuthErrorReason.IncorrectCode -> "Код неверный"
-        AuthErrorReason.Validation -> parseServerDetail(e) ?: "Проверьте введённые данные"
+        AuthErrorReason.Validation -> {
+            val body = try { e.response()?.errorBody()?.string() } catch (_: IOException) { null }
+            validationMessage(body)
+        }
+        AuthErrorReason.Unknown -> if (e.code() == 429) "Слишком много попыток. Попробуйте позже" else "Не удалось выполнить запрос"
+        AuthErrorReason.Network -> "Проверьте подключение к интернету"
         AuthErrorReason.Server -> "Сервер недоступен, попробуйте позже"
-        else -> "Не удалось выполнить запрос"
     }
-
-    private fun parseServerDetail(e: HttpException): String? =
-        try {
-            e.response()?.errorBody()?.string()?.takeIf { it.isNotBlank() }
-                ?.let { JSONObject(it).optString("detail").ifBlank { null } }
-        } catch (_: Exception) { null }
 
     private fun Exception.operationMessage(fallback: String): String {
         Log.e("AuthRepository", fallback, this)
@@ -315,5 +343,26 @@ class AuthRepositoryImpl @Inject constructor(
             is IOException -> "Нет подключения к интернету"
             else -> message?.takeIf { it.isNotBlank() } ?: fallback
         }
+    }
+}
+
+
+// Validation responses may echo the entire submitted form, including the password.
+internal fun validationMessage(body: String?): String {
+    val detail = try {
+        val json = body?.let { Moshi.Builder().build().adapter(Any::class.java).fromJson(it) }
+        (json as? Map<*, *>)?.get("detail")
+    } catch (_: Exception) { null }
+    val fields = (detail as? List<*>)?.mapNotNull { error ->
+        ((error as? Map<*, *>)?.get("loc") as? List<*>)?.lastOrNull() as? String
+    }.orEmpty()
+    return when {
+        fields.any { it in setOf("terms_version", "privacy_version", "consent_version") } ->
+            "Не удалось подтвердить версии документов. Обновите их и попробуйте снова."
+        "age_confirmed" in fields -> "Подтвердите, что вам исполнилось 18 лет"
+        "email" in fields || detail == "Invalid email" -> "Проверьте адрес электронной почты"
+        "password" in fields -> "Проверьте пароль. Он должен содержать не менее 8 символов"
+        "display_name" in fields -> "Проверьте имя профиля"
+        else -> "Проверьте введённые данные и попробуйте снова"
     }
 }

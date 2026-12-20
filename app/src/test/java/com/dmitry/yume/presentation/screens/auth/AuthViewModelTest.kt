@@ -1,6 +1,7 @@
 package com.dmitry.yume.presentation.screens.auth
 
 import com.dmitry.yume.domain.models.SessionState
+import com.dmitry.yume.domain.repository.DocumentVersions
 import com.dmitry.yume.domain.repository.AuthRepository
 import com.dmitry.yume.domain.repository.AuthResult
 import com.dmitry.yume.domain.repository.OperationResult
@@ -75,22 +76,80 @@ class AuthViewModelTest {
         runCurrent()
     }
 
+    @Test fun registrationRequiresEveryConfirmation() = runTest(dispatcher) {
+        val repo = FakeAuthRepository { _, _ -> error("unused") }
+        val vm = AuthViewModel(LoginUseCase(repo), RegisterUseCase(repo),
+            androidx.lifecycle.SavedStateHandle(mapOf("register" to true)))
+        runCurrent()
+        vm.onEmailChange("test@example.org")
+        vm.onDisplayNameChange("Мира")
+        vm.onPasswordChange("test-only")
+        for (item in Confirmation.entries) {
+            assertEquals(false, vm.state.value.submitEnabled)
+            vm.submit()
+            runCurrent()
+            assertEquals(0, repo.registrations)
+            vm.toggleConfirmation(item)
+        }
+        assertEquals(true, vm.state.value.submitEnabled)
+        vm.submit()
+        runCurrent()
+        assertEquals(1, repo.registrations)
+        vm.loadDocuments()
+        runCurrent()
+        assertEquals(false, vm.state.value.submitEnabled)
+    }
+
+    @Test fun codeIsSentOnEntryAndResentOnlyWhenRequested() = runTest(dispatcher) {
+        val repo = FakeAuthRepository { _, _ -> error("unused") }
+        val model = com.dmitry.yume.presentation.screens.verification.VerificationViewModel(repo)
+        assertEquals(true, model.state.value.sending)
+        runCurrent()
+        assertEquals(1, repo.codeRequests)
+        assertEquals(true, model.state.value.sent)
+        model.requestCode()
+        model.requestCode()
+        runCurrent()
+        assertEquals(2, repo.codeRequests)
+        model.onCodeChange("12 34")
+        assertEquals(false, model.state.value.submitEnabled)
+        model.onCodeChange("123 456")
+        model.submit()
+        runCurrent()
+        assertEquals("123456", repo.submittedCode)
+    }
+
     private class FakeAuthRepository(
         private val login: suspend (String, String) -> AuthResult
     ) : AuthRepository {
         override val sessionState = MutableStateFlow<SessionState>(SessionState.Guest)
 
+        override suspend fun registrationDocuments() =
+            com.dmitry.yume.domain.repository.ProfileDataResult.Success(DocumentVersions("terms-1", "privacy-1", "consent-1"))
+        var registrations = 0
         override suspend fun register(
             email: String,
             password: String,
-            displayName: String
-        ): AuthResult = error("not used")
+            displayName: String, versions: DocumentVersions, ageConfirmed: Boolean
+        ): AuthResult {
+            check(ageConfirmed)
+            registrations++
+            return AuthResult.EmailNotVerified
+        }
 
         override suspend fun login(email: String, password: String): AuthResult =
             login.invoke(email, password)
 
-        override suspend fun sendCode(): OperationResult = error("not used")
-        override suspend fun verifyEmail(code: String): AuthResult = error("not used")
+        var codeRequests = 0
+        var submittedCode: String? = null
+        override suspend fun sendCode(): OperationResult {
+            codeRequests++
+            return OperationResult.Success
+        }
+        override suspend fun verifyEmail(code: String): AuthResult {
+            submittedCode = code
+            return AuthResult.Success
+        }
         override suspend fun logout(): OperationResult = error("not used")
         override suspend fun logoutAll(): OperationResult = error("not used")
         override suspend fun validateSession() = Unit

@@ -3,6 +3,8 @@ package com.dmitry.yume.presentation.screens.exploration.components.sections
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import com.dmitry.yume.presentation.ui.theme.YumeColors
 import androidx.compose.ui.tooling.preview.Preview
 import com.dmitry.yume.R
 import com.dmitry.yume.domain.models.Section
@@ -62,5 +64,18 @@ private fun SectionCardPreview() {
             onSeasonClick = {},
             onSectionClick = {},
         )
+    }
+}
+
+internal fun YumeColors.sectionCountColor(key: String): Color = when (key) {
+    "anons" -> violet
+    "ongoing" -> statusWatching
+    "recently_finished" -> info
+    "top_past" -> rating
+    else -> when (Math.floorMod(key.hashCode(), 4)) {
+        0 -> accent
+        1 -> info
+        2 -> rating
+        else -> violet
     }
 }

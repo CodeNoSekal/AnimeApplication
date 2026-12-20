@@ -7,24 +7,25 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.R
 import com.dmitry.yume.presentation.components.BaseButton
 import com.dmitry.yume.presentation.components.SearchButton
-import com.dmitry.yume.presentation.ui.theme.YumeTheme
+import com.dmitry.yume.presentation.preview.YumePreview
 
-val CatalogTopBarContentHeight = 118.dp
+val CatalogTopBarContentHeight = 116.dp
 
 @Composable
 fun CatalogTopBar(
     onSearchClick: () -> Unit,
     modifier: Modifier,
     onSortClick: () -> Unit,
-    onFiltersClick: () -> Unit
+    onFiltersClick: () -> Unit,
+    labelCount: Int = 0,
 ) {
 
     Column(
@@ -55,11 +56,18 @@ fun CatalogTopBar(
                     onClick = { onFiltersClick() },
                     modifier = Modifier
                         .weight(0.5f),
-                    text = "Фильтры",
+                    text = if (labelCount > 0) "Фильтры · $labelCount" else "Фильтры",
                     icon = R.drawable.filter_24
                 )
             }
         }
-        HorizontalDivider(color = YumeTheme.colors.line, thickness = 2.dp)
+    }
+}
+
+@Preview(group = "Каталог", locale = "ru", widthDp = 360)
+@Composable
+private fun CatalogTopBarPreview() {
+    YumePreview {
+        CatalogTopBar({}, Modifier, {}, {})
     }
 }

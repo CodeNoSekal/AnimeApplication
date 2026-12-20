@@ -26,6 +26,22 @@ import org.junit.Test
 import retrofit2.HttpException
 
 class AuthRepositoryImplTest {
+    @Test fun validationErrorsNeverEchoTheForm() {
+        val body = """{"detail":[{"loc":["body","password"],"input":{"password":"secret-value"}}]}"""
+        assertEquals("Проверьте пароль. Он должен содержать не менее 8 символов", validationMessage(body))
+        assertEquals("Проверьте введённые данные и попробуйте снова", validationMessage("""{"detail":"secret-value"}"""))
+        assertTrue(validationMessage(body.replace("password", "terms_version")).contains("документов"))
+    }
+
+    @Test fun registrationUsesOnlyPublishedVersions() {
+        val adapter = com.squareup.moshi.Moshi.Builder().build()
+            .adapter(com.dmitry.yume.data.response.LegalDocumentsResponse::class.java)
+        val data = checkNotNull(adapter.fromJson("""{"published":true,"documents":[{"kind":"privacy","version":"privacy-2"},{"kind":"consent","version":"consent-3"},{"kind":"terms","version":"terms-1"}]}"""))
+        assertNull(data.copy(published = false).versions())
+        assertNull(data.copy(documents = data.documents.drop(1)).versions())
+        assertEquals(com.dmitry.yume.domain.repository.DocumentVersions("terms-1", "privacy-2", "consent-3"), data.versions())
+    }
+
 
     @Test
     fun `verify 422 is classified as incorrect code`() = runTest {
@@ -122,6 +138,19 @@ class AuthRepositoryImplTest {
         assertEquals(false, user.emailVerified)
     }
 
+    @Test fun registrationCreatesAnUnverifiedSessionAndCodeUnlocksIt() = runTest {
+        val fixture = fixture()
+        val repo = fixture.repository
+        assertEquals(AuthResult.EmailNotVerified, repo.register("test@example.org", "test-only", "Мира",
+            com.dmitry.yume.domain.repository.DocumentVersions("terms-1", "privacy-1", "consent-1"), true))
+        val session = repo.sessionState.value as SessionState.Authenticated
+        assertTrue(session.fromRegistration)
+        assertEquals(false, session.user.emailVerified)
+        assertEquals(OperationResult.Success, repo.sendCode())
+        assertEquals(AuthResult.Success, repo.verifyEmail("123456"))
+        assertTrue((repo.sessionState.value as SessionState.Authenticated).user.emailVerified)
+    }
+
     private fun fixture(
         authApi: AuthApi = FakeAuthApi(),
         verificationApi: VerificationApi = FakeVerificationApi()
@@ -150,8 +179,11 @@ class AuthRepositoryImplTest {
     ) : AuthApi {
         var updateProfileResponse: suspend (com.dmitry.yume.data.request.ProfileRequest) -> UserResponse = { error("not used") }
         var changeEmailResponse: suspend (com.dmitry.yume.data.request.ChangeEmailRequest) -> com.dmitry.yume.data.response.EmailChangeResponse = { error("not used") }
+        override suspend fun documents() = error("not used")
         override suspend fun login(loginRequest: LoginRequest): AuthResponse = error("not used")
-        override suspend fun register(registerRequest: RegisterRequest): AuthResponse = error("not used")
+        override suspend fun register(registerRequest: RegisterRequest) = AuthResponse(
+            "access", "refresh", UserResponse(1, registerRequest.email, false, "user", "Мира", null, false)
+        )
         override suspend fun logout() = logout.invoke()
         override suspend fun logoutAll() = error("not used")
         override suspend fun getMe(): UserResponse = error("not used")
@@ -170,7 +202,10 @@ class AuthRepositoryImplTest {
             VerificationResponse("ok")
         }
     ) : VerificationApi {
-        override suspend fun sendCode() = send.invoke()
+        override suspend fun sendCode(): VerificationResponse {
+            send()
+            return VerificationResponse("sent")
+        }
         override suspend fun verify(verifyRequest: VerifyRequest): VerificationResponse =
             verify.invoke(verifyRequest)
     }

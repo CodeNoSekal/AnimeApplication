@@ -11,8 +11,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.domain.models.Anime
+import com.dmitry.yume.presentation.preview.PreviewData
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
@@ -63,5 +66,13 @@ fun Relations(
         relationsList.forEach { item ->
             RelationItem(item, currentTitleId, onItemClick)
         }
+    }
+}
+
+@Preview(group = "Тайтл", locale = "ru", widthDp = 360)
+@Composable
+private fun RelationsPreview() {
+    YumePreview {
+        Relations(PreviewData.heroes, currentTitleId = 1, onItemClick = {}, onShowAllClick = {})
     }
 }

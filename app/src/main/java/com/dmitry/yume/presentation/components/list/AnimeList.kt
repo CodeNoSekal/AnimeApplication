@@ -34,7 +34,8 @@ fun AnimeList(
     state: LazyListState,
     animeItems: LazyPagingItems<Anime>,
     onItemClick: (Int) -> Unit,
-    contentPadding: PaddingValues
+    contentPadding: PaddingValues,
+    emptyContent: (@Composable () -> Unit)? = null,
 ) {
 
     val refresh = animeItems.loadState.refresh
@@ -57,7 +58,8 @@ fun AnimeList(
                 ListMessage("Не удалось загрузить аниме", "Повторить", animeItems::retry)
             }
             is LoadState.NotLoading -> Box(Modifier.fillMaxSize().padding(padding), Alignment.Center) {
-                ListMessage("Ничего не найдено", "Обновить", animeItems::refresh)
+                if (emptyContent != null) emptyContent()
+                else ListMessage("Ничего не найдено", "Обновить", animeItems::refresh)
             }
         }
         return

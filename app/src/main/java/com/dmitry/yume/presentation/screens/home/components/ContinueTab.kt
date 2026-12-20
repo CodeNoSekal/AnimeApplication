@@ -16,6 +16,10 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -41,6 +45,24 @@ fun ContinueTab(
     onRemove: (Int) -> Unit = {},
     onClearAll: () -> Unit = {},
 ) {
+    var confirmClear by remember { mutableStateOf(false) }
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            containerColor = colors.surfaceCard,
+            title = { Text("Очистить историю просмотра?", style = YumeType.h2) },
+            text = { Text("Сохранённые позиции во всех тайтлах будут удалены. Отменить это действие нельзя.") },
+            confirmButton = {
+                TextButton(enabled = !actionState.isBusy, onClick = {
+                    confirmClear = false
+                    onClearAll()
+                }) { Text("Удалить всё", color = colors.danger) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmClear = false }) { Text("Отмена", color = colors.textPrimary) }
+            }
+        )
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth(),
@@ -67,7 +89,7 @@ fun ContinueTab(
                     .height(30.dp)
                     .clickable(
                         enabled = !actionState.isBusy,
-                        onClick = onClearAll
+                        onClick = { confirmClear = true }
                     )
             ) {
                 Text(

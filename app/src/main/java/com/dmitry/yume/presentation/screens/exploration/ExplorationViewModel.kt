@@ -1,6 +1,5 @@
 package com.dmitry.yume.presentation.screens.exploration
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dmitry.yume.domain.repository.ExploreRepository
@@ -39,11 +38,7 @@ class ExplorationViewModel @Inject constructor(
                         _state.value = ExplorationViewState.Success(result.exploreData)
                     }
                     is ExploreResult.Error -> {
-                        Log.e("ExplorationViewModel","Хз что за ошибка")
-
-                        if (_state.value !is ExplorationViewState.Success) {
-                            _state.value = ExplorationViewState.Error(result.error)
-                        }
+                        _state.value = ExplorationViewState.Error(result.error)
                     }
                 }
             }

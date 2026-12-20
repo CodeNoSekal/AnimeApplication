@@ -132,10 +132,27 @@ class CatalogViewModelTest {
         assertEquals(2, vm.catalog.value.generation)
         assertEquals(setOf(7), vm.catalog.value.options.filters.genres)
         vm.dropFilters()
+        assertTrue(vm.draftFilters.value.genres.isEmpty())
+        assertEquals(2, vm.catalog.value.generation)
+        vm.beginEditing()
+        assertEquals(setOf(7), vm.draftFilters.value.genres)
+        vm.dropFilters()
+        vm.applyFilters()
         assertEquals(3, vm.catalog.value.generation)
         assertEquals(Sort.Title, vm.catalog.value.options.sorting.sort)
         assertTrue(vm.catalog.value.options.filters.genres.isEmpty())
         assertEquals(4, repository.queries.size)
+        vm.setYears(2025, 2020)
+        vm.applyFilters()
+        assertEquals(4, repository.queries.size)
+        vm.setYears(2020, 2025)
+        vm.setRating(6.5, null)
+        vm.applyFilters()
+        val query = vm.catalog.value.options.toDomain()
+        assertEquals(2020, query.yearFrom)
+        assertEquals(2025, query.yearTo)
+        assertEquals(6.5, query.minRating)
+        assertEquals(null, query.maxRating)
     }
 
     @Test fun `new query starts at first page and does not reuse previous results`() = runTest(dispatcher) {
@@ -157,6 +174,26 @@ class CatalogViewModelTest {
         assertEquals(0, repository.loads.last())
     }
 
+    @Test fun labelFiltersHaveIndependentModesAndExclusions() = runTest(dispatcher) {
+        val vm = viewModel(FakeAnimeRepository())
+        vm.assignGenre(4)
+        vm.assignLabel(7, true)
+        vm.assignLabel(8, true)
+        vm.assignLabel(8, true)
+        vm.setMatchMode(true, true)
+        vm.applyFilters()
+        val request = com.dmitry.yume.data.request.OptionsRequest.from(vm.catalog.value.options.toDomain())
+        assertEquals(listOf(4), request.genreIds)
+        assertEquals(listOf(7), request.tagIds)
+        assertEquals(listOf(8), request.excludeTagIds)
+        assertEquals(false, request.anyGenre)
+        assertEquals(true, request.anyTag)
+        vm.selectLabel(99, false)
+        assertEquals(FilterOptions(genres = setOf(99)), vm.catalog.value.options.filters)
+        vm.selectLabel(21, true)
+        assertEquals(FilterOptions(tags = setOf(21)), vm.catalog.value.options.filters)
+    }
+
     private fun presenter() = object : PagingDataPresenter<Anime>(dispatcher) {
         override suspend fun presentPagingDataEvent(event: PagingDataEvent<Anime>) = Unit
     }
@@ -170,7 +207,8 @@ class CatalogViewModelTest {
             override suspend fun getHome(): HomeResult = error("not used")
             override suspend fun getGenres(): GenresResult = GenresResult.Error(AppError.Unknown)
         },
-        library
+        library,
+        MutableStateFlow(com.dmitry.yume.domain.models.SessionState.Guest)
     ).also(viewModels::add)
 
     private class FakeAnimeRepository : AnimeRepository {

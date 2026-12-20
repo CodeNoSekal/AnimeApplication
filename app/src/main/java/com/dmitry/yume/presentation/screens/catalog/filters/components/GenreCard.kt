@@ -11,8 +11,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.domain.models.Genre
+import com.dmitry.yume.presentation.preview.PreviewData
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.catalog.filters.components.TripleCheckState
 import com.dmitry.yume.presentation.screens.catalog.filters.components.TripleCheckbox
 import com.dmitry.yume.presentation.ui.theme.YumeType
@@ -51,5 +54,13 @@ fun GenreCard(
             text = genre.name,
             style = YumeType.bodyMedium
         )
+    }
+}
+
+@Preview(group = "Каталог", locale = "ru", widthDp = 360)
+@Composable
+private fun GenreCardPreview() {
+    YumePreview {
+        GenreCard(PreviewData.genres.first(), setOf(1), emptySet(), {})
     }
 }

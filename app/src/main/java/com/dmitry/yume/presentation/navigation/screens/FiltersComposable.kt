@@ -27,6 +27,7 @@ fun NavGraphBuilder.filtersComposable(navController: NavController){
             onGenresClick = {
                 navController.navigate(Destinations.GENRES)
             },
+            onTagsClick = { navController.navigate(Destinations.TAGS) },
             catalogViewModel = catalogViewModel
         )
     }

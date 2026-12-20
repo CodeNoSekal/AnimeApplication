@@ -24,8 +24,11 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.domain.models.Section
+import com.dmitry.yume.presentation.preview.PreviewData
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
@@ -67,7 +70,7 @@ fun WideSectionCard(
                             contentDescription = null,
                             modifier = Modifier
                                 .height(50.dp),
-                            tint = colors.accent
+                            tint = colors.sectionCountColor(section.key)
                         )
                     }
                 }
@@ -110,5 +113,13 @@ fun WideSectionCard(
                 )
             }
         }
+    }
+}
+
+@Preview(group = "Подборки", locale = "ru", widthDp = 360)
+@Composable
+private fun WideSectionCardPreview() {
+    YumePreview {
+        WideSectionCard(PreviewData.sections.first(), onSectionClick = {})
     }
 }

@@ -55,7 +55,9 @@ fun DetailScreen(
     onScoreDismiss: () -> Unit,
     onScoreSave: (Int?) -> Unit,
     onErrorDismiss: () -> Unit,
-    onRetryPersonal: () -> Unit
+    onRetryPersonal: () -> Unit,
+    onLoginClick: () -> Unit = {},
+    onLabelClick: (String, Boolean) -> Unit = { _, _ -> },
 ) {
     var showStatusSheet by rememberSaveable(animeData.id) { mutableStateOf(false) }
     var showAllRelations by rememberSaveable(animeData.id) { mutableStateOf(false) }
@@ -105,6 +107,8 @@ fun DetailScreen(
                     onRelationClick = onRelationClick,
                     onAllRelationsClick = { showAllRelations = true },
                     onRetryPersonal = onRetryPersonal,
+                    onLoginClick = onLoginClick,
+                    onLabelClick = onLabelClick,
                     isSaving = actionState.isSaving
                 )
             }
@@ -146,13 +150,20 @@ fun DetailScreen(
 
 @Preview(group = "Тайтл", locale = "ru", widthDp = 360, heightDp = 800)
 @Composable
-private fun DetailPreview() {
+private fun DetailPreview() = PreviewDetail(StatusViewState.Success(PreviewData.personal))
+
+@Preview(name = "Без авторизации", group = "Тайтл", locale = "ru", widthDp = 360, heightDp = 960)
+@Composable
+private fun GuestDetailPreview() = PreviewDetail(StatusViewState.Guest)
+
+@Composable
+private fun PreviewDetail(status: StatusViewState) {
     YumePreview {
         DetailScreen(
             onBackClick = {},
             onPlayClick = {},
             animeData = PreviewData.detail,
-            statusState = StatusViewState.Success(PreviewData.personal),
+            statusState = status,
             onStatusSelected = {},
             onFavoriteClick = {},
             onRelationClick = {},

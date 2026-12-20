@@ -11,11 +11,14 @@ import com.dmitry.yume.domain.repository.SearchHistoryRepository
 import com.dmitry.yume.domain.models.Anime
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
+import androidx.paging.LoadState
+import androidx.paging.LoadStates
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -28,7 +31,6 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
@@ -68,6 +70,7 @@ class SearchViewModel @Inject constructor(
                                     episodes = anime.episodesTotal,
                                     episodesAvailable = anime.episodesAvailable,
                                     genres = anime.genres,
+                                    tags = anime.tags,
                                     watchStatus = anime.watchStatus,
                                     myScore = anime.score,
                                 )
@@ -93,15 +96,20 @@ class SearchViewModel @Inject constructor(
         viewModelScope.launch { historyRepository.clear() }
     }
 
-    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+    @OptIn(ExperimentalCoroutinesApi::class)
     val searchResult =
         _queryState
-            .map { it.text }
-            .debounce(300.milliseconds)
+            .map { it.text.trim() }
             .distinctUntilChanged()
             .flatMapLatest { q ->
                 if (q.isBlank()) flowOf(PagingData.empty())
-                else animeRepository.searchAnime(q)
+                else flow {
+                    // Clear the previous results while the user is still typing.
+                    val idle = LoadState.NotLoading(endOfPaginationReached = true)
+                    emit(PagingData.empty<Anime>(LoadStates(LoadState.Loading, idle, idle)))
+                    delay(300)
+                    emitAll(animeRepository.searchAnime(q))
+                }
             }
             .cachedIn(viewModelScope)
 }

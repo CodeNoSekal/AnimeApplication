@@ -24,6 +24,7 @@ class AuthSessionManager @Inject constructor(
     @Volatile
     private var tokenSnapshot: StoredTokens? = null
     private var generation = 0L
+    private var registrationGeneration: Long? = null
 
     val sessionState: StateFlow<SessionState> = _sessionState.asStateFlow()
 
@@ -48,16 +49,18 @@ class AuthSessionManager @Inject constructor(
         }?.let { SessionSnapshot(it, generation) }
     }
 
-    suspend fun establishSession(tokens: StoredTokens, user: User?) = mutex.withLock {
+    suspend fun establishSession(tokens: StoredTokens, user: User?, fromRegistration: Boolean = false) = mutex.withLock {
         tokenStorage.saveTokens(tokens.accessToken, tokens.refreshToken)
         tokenSnapshot = tokens
         generation++
+        registrationGeneration = generation.takeIf { fromRegistration }
         _sessionState.value = if (user == null) {
             SessionState.Loading
         } else {
             SessionState.Authenticated(
                 user = user,
-                generation = generation
+                generation = generation,
+                fromRegistration = fromRegistration,
             )
         }
     }
@@ -118,7 +121,8 @@ class AuthSessionManager @Inject constructor(
             _sessionState.value =
                 SessionState.Authenticated(
                     user = user,
-                    generation = generation
+                    generation = generation,
+                    fromRegistration = registrationGeneration == generation,
                 )
             true
         }

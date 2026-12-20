@@ -89,8 +89,20 @@ class ResponseParsingTest {
         val json = moshi.adapter(OptionsRequest::class.java).toJson(OptionsRequest.from(options))
 
         assertEquals(
-            """{"watch_statuses":["watching"],"exclude_watch_statuses":["dropped"],"sort":"rating","order":"desc"}""",
+            """{"watch_statuses":["watching"],"exclude_watch_statuses":["dropped"],"sort":"rating","order":"desc","any_genre":false,"any_tag":false}""",
             json,
+        )
+    }
+
+    @Test
+    fun `catalog sends separate genre and tag filters`() {
+        val options = SearchOptions(
+            genreIds = listOf(18, 47), tagIds = listOf(12, 14), excludeTagIds = listOf(15), anyTag = true
+        )
+        val body = moshi.adapter(OptionsRequest::class.java).toJson(OptionsRequest.from(options))
+        assertEquals(
+            """{"genre_ids":[18,47],"sort":"rating","order":"desc","tag_ids":[12,14],"exclude_tag_ids":[15],"any_genre":false,"any_tag":true}""",
+            body,
         )
     }
 

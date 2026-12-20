@@ -1,6 +1,5 @@
 package com.dmitry.yume.domain.validation
 
-import androidx.core.text.isDigitsOnly
 
 sealed interface FieldResult {
     data object Valid : FieldResult
@@ -29,7 +28,7 @@ object AuthValidation {
 
     fun code(value: String): FieldResult = when {
         value.isBlank() -> FieldResult.Invalid("Введите код")
-        (!value.isDigitsOnly() || value.length != 6) -> FieldResult.Invalid("Код неверный")
+        (value.length != 6 || value.any { it !in '0'..'9' }) -> FieldResult.Invalid("Код неверный")
         else -> FieldResult.Valid
     }
 }

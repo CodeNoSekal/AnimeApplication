@@ -4,6 +4,7 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -11,8 +12,11 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.dmitry.yume.presentation.preview.PreviewData
+import com.dmitry.yume.presentation.preview.YumePreview
 import kotlin.math.abs
 
 @Composable
@@ -47,5 +51,13 @@ fun HeroBackground(
                     )
                 )
         )
+    }
+}
+
+@Preview(group = "Главная", locale = "ru", widthDp = 360)
+@Composable
+private fun HeroBackgroundPreview() {
+    YumePreview {
+        HeroBackground(Modifier.height(300.dp), PreviewData.heroes.map { it.posterUrl }, { 0f })
     }
 }

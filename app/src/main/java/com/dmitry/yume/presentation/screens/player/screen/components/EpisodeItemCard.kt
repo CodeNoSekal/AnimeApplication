@@ -16,8 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.domain.models.PlaybackEpisode
+import com.dmitry.yume.presentation.preview.PreviewData
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.screens.player.PlaybackViewState
 import com.dmitry.yume.presentation.screens.player.isPlayable
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
@@ -67,5 +70,13 @@ fun EpisodeItemCard(
                 color = colors.textMuted
             )
         }
+    }
+}
+
+@Preview(group = "Плеер", locale = "ru", widthDp = 360)
+@Composable
+private fun EpisodeItemCardPreview() {
+    YumePreview {
+        EpisodeItemCard(PreviewData.playbackCatalog.episodes.first(), PlaybackViewState(), {})
     }
 }

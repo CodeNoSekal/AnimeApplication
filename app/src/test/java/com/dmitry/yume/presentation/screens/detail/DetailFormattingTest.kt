@@ -34,6 +34,7 @@ class DetailFormattingTest {
 
     @Test fun `episode totals distinguish unknown and zero`() {
         assertNull(detailEpisodeLabel(anime))
+        assertEquals("12 из ? серий", detailEpisodeLabel(anime.copy(releaseStatus = "ongoing", episodesAvailable = 12)))
         assertEquals("2 из 12", detailEpisodeLabel(anime.copy(episodesAvailable = 2, episodesTotal = 12)))
         assertEquals("12", detailEpisodeLabel(anime.copy(episodesTotal = 12)))
         assertEquals("Пока нет доступных серий", detailEpisodeLabel(anime.copy(episodesAvailable = 0)))

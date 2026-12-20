@@ -11,10 +11,12 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,17 +25,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import com.dmitry.yume.presentation.components.episodeCount
-import com.dmitry.yume.presentation.components.genreLine
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.dmitry.yume.R
 import com.dmitry.yume.domain.models.Anime
+import com.dmitry.yume.presentation.components.cardMetadata
+import com.dmitry.yume.presentation.components.genreLine
 import com.dmitry.yume.presentation.preview.PreviewData
 import com.dmitry.yume.presentation.preview.YumePreview
-import com.dmitry.yume.presentation.screens.catalog.AnimeKind
-import com.dmitry.yume.presentation.screens.catalog.ReleaseStatus
 import com.dmitry.yume.presentation.ui.theme.YumeTheme
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
@@ -42,6 +45,8 @@ fun ListItemCard(
     anime: Anime,
     onItemClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
+    current: Boolean = false,
     action: (@Composable () -> Unit)? = null,
 ) {
     val colors = YumeTheme.colors
@@ -52,13 +57,13 @@ fun ListItemCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(cardShape)
-            .clickable { onItemClick(anime.id) }
-            .padding(vertical = 8.dp, horizontal = 8.dp),
+            .clickable(enabled = !current) { onItemClick(anime.id) }
+            .padding(if (compact) 4.dp else 8.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Box(
             modifier = Modifier
-                .width(108.dp)
+                .width(if (compact) 76.dp else 108.dp)
                 .aspectRatio(2f / 3f)
         ) {
             Box(
@@ -91,12 +96,13 @@ fun ListItemCard(
 
                 StatusBadge(
                     status = anime.watchStatus,
+                    compact = compact,
                     modifier = Modifier.align(Alignment.BottomCenter)
                 )
             }
         }
 
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(if (compact) 10.dp else 12.dp))
 
         Column(
             modifier = Modifier
@@ -108,36 +114,20 @@ fun ListItemCard(
                     text = it,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    style = YumeType.bodyMedium,
+                    style = if (compact) YumeType.sm.copy(fontSize = 14.sp) else YumeType.bodyMedium,
                     color = colors.textPrimary,
                 )
             }
-//            anime.titleEn?.takeIf { it.isNotBlank() && it != title }?.let { englishTitle ->
-//                Text(
-//                    text = englishTitle,
-//                    style = YumeType.xs,
-//                    color = colors.textMuted,
-//                    maxLines = 1,
-//                    overflow = TextOverflow.Ellipsis,
-//                    modifier = Modifier.padding(top = 2.dp)
-//                )
-//            }
-
-
-            val kind = AnimeKind.entries.firstOrNull { it.raw == anime.kind }?.title
-            val status = ReleaseStatus.entries.firstOrNull { it.raw == anime.status }?.title
-            val year = anime.year?.takeIf { it > 0 }
-                ?: anime.airedOn?.trim()?.take(4)?.toIntOrNull()?.takeIf { it in 1000..9999 }
-            val facts = listOfNotNull(status, anime.episodeCount() ?: kind, year)
+            val facts = anime.cardMetadata()
             if (facts.isNotEmpty()) {
                 Text(
-                    text = facts.joinToString(" · "),
-                    style = YumeType.sm,
+                    text = facts,
+                    style = if (compact) YumeType.xs else YumeType.sm,
                     color = colors.textSecondary,
-                    modifier = Modifier.padding(top = 8.dp)
+                    modifier = Modifier.padding(top = if (compact) 4.dp else 8.dp)
                 )
             }
-            val genres = anime.genreLine()
+            val genres = if (compact) "" else anime.genreLine()
             if (genres.isNotEmpty()) {
                 Text(
                     text = genres, style = YumeType.xs,
@@ -148,6 +138,21 @@ fun ListItemCard(
             }
         }
 
+        if (current) {
+            Column(
+                modifier = Modifier.width(54.dp).align(Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.arrow_small_left_24),
+                    contentDescription = null,
+                    tint = colors.accent,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text("Вы тут", style = YumeType.xs, color = colors.accent)
+            }
+        }
         action?.invoke()
     }
 }

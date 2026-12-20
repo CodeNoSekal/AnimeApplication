@@ -20,13 +20,16 @@ import com.dmitry.yume.presentation.ui.theme.YumeType
 @Composable
 fun FiltersApplyButton(
     onClick: () -> Unit,
+    count: Int? = null,
+    enabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.fillMaxWidth().height(40.dp)
+        enabled = enabled,
+        color = MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 1f else 0.45f),
+        modifier = modifier.fillMaxWidth().height(48.dp)
     ) {
         Row(
             modifier = Modifier
@@ -35,7 +38,11 @@ fun FiltersApplyButton(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Применить",
+                text = when (count) {
+                    null -> "Применить фильтры"
+                    0 -> "Нет совпадений"
+                    else -> "Показать $count аниме"
+                },
                 style = YumeType.bodyMedium,
                 color = MaterialTheme.colorScheme.onPrimary
             )

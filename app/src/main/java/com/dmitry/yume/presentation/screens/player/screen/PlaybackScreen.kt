@@ -18,7 +18,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -51,7 +50,6 @@ fun PlaybackScreen(
     onPreviousEpisodeClick: () -> Unit,
     onNextEpisodeClick: () -> Unit,
     onRefreshStream: () -> Unit,
-    onEpisodeClick: () -> Unit,
     onBackClick: () -> Unit,
     onRelatedTitleClick: (Int) -> Unit,
 ) {
@@ -122,7 +120,6 @@ fun PlaybackScreen(
     val episodesSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val voiceoversSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    val scope = rememberCoroutineScope()
 
     PlaybackContent(
         player = controller.player,
@@ -178,6 +175,7 @@ fun PlaybackScreen(
                 EpisodePickerContent(
                     playbackCatalog,
                     onEpisodeSelected = { episodeId ->
+                        showEpisodesSheet = false
                         controller.saveCurrentProgress()
                         controller.player.pause()
                         onEpisodeSelected(episodeId)
@@ -212,9 +210,12 @@ fun PlaybackScreen(
                     sources = currentProviders,
                     selected = playbackState,
                     onVoiceoverSelected = { voiceoverId ->
-                        controller.saveCurrentProgress()
-                        controller.player.pause()
-                        onVoiceoverSelected(voiceoverId)
+                        showVoiceoversSheet = false
+                        if (voiceoverId != playbackState.selectedVoiceoverId) {
+                            controller.saveCurrentProgress()
+                            controller.player.pause()
+                            onVoiceoverSelected(voiceoverId)
+                        }
                     },
                     onProviderSelected = { provider ->
                         controller.saveCurrentProgress()

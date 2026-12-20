@@ -16,8 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.R
+import com.dmitry.yume.presentation.preview.YumePreview
 import com.dmitry.yume.presentation.ui.theme.YumeTheme.colors
 import com.dmitry.yume.presentation.ui.theme.YumeType
 
@@ -39,5 +41,13 @@ fun ScoreButton(score: Int?, enabled: Boolean, onClick: () -> Unit) {
             if (score != null) Icon(painterResource(R.drawable.star_24), contentDescription = null, tint = colors.rating, modifier = Modifier.size(18.dp))
             Text(score?.let { "$it/10" } ?: "Оценить", style = YumeType.sm, color = colors.textPrimary)
         }
+    }
+}
+
+@Preview(group = "Тайтл", locale = "ru", widthDp = 360)
+@Composable
+private fun ScoreButtonPreview() {
+    YumePreview {
+        ScoreButton(9, true, {})
     }
 }

@@ -10,8 +10,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dmitry.yume.presentation.components.BaseButton
+import com.dmitry.yume.presentation.preview.YumePreview
 
 @Composable
 fun GenresBottomBar(
@@ -37,5 +39,13 @@ fun GenresBottomBar(
                 text = "Применить",
             )
         }
+    }
+}
+
+@Preview(group = "Каталог", locale = "ru", widthDp = 360)
+@Composable
+private fun GenresBottomBarPreview() {
+    YumePreview {
+        GenresBottomBar({})
     }
 }

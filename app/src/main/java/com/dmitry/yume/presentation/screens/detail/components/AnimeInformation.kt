@@ -35,7 +35,13 @@ fun AnimeInformation(anime: AnimeDetailed) {
     ) {
         DetailSummary(anime)
         listOfNotNull(episodes, duration).joinToString(" · ").takeIf { it.isNotEmpty() }?.let {
-            InformationLine(if (episodes != null) "Серии" else "Длительность", it)
+            val label = when {
+                episodes == null -> "Длительность"
+                anime.releaseStatus == "ongoing" && (anime.episodesTotal ?: 0) <= 0 &&
+                    (anime.episodesAvailable ?: 0) > 0 -> "Вышло"
+                else -> "Серии"
+            }
+            InformationLine(label, it)
         }
         if (studios.isNotEmpty()) InformationLine(if (studios.size == 1) "Студия" else "Студии", studios.joinToString(", "))
         premiere?.let { InformationLine("Премьера", it) }

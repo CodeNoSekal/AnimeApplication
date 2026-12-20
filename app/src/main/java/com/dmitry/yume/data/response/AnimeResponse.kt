@@ -54,6 +54,7 @@ data class AnimeShortResponse(
     val airedOn: String? = null,
     @param:Json(name = "aired_on_precision")
     val airedOnPrecision: String? = null,
+    val tags: List<String>? = null,
 )
 
 @JsonClass(generateAdapter = true)
@@ -112,7 +113,8 @@ data class AnimeDetailResponse(
     @param:Json(name = "next_episode_at")
     val nextEpisodeAt: String? = null,
     @param:Json(name = "last_episode_number")
-    val lastEpisodeNumber: Int? = null
+    val lastEpisodeNumber: Int? = null,
+    val tags: List<String>? = null,
 )
 
 fun AnimeShortResponse.toDomain(): Anime {
@@ -129,6 +131,7 @@ fun AnimeShortResponse.toDomain(): Anime {
         episodes = episodes,
         episodesAvailable = episodesAvailable,
         genres = genres,
+        tags = tags.orEmpty(),
         watchStatus = WatchStatus.fromRaw(watchStatus),
         myScore = myScore,
         airedOn = airedOn,
@@ -146,6 +149,7 @@ fun AnimeDetailResponse.toDomain(): AnimeDetailed{
         description = description,
         duration = duration,
         genres = genres,
+        tags = tags.orEmpty(),
         studios = studios,
         rating = displayRating ?: rating,
         isAvailable = isAvailable,

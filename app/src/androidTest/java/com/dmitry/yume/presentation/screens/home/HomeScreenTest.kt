@@ -18,6 +18,8 @@ import org.junit.Test
 
 class HomeScreenTest {
     @get:Rule val compose = createComposeRule()
+    private val signedIn = SessionState.Authenticated(User(1, "test@example.com", true, "test", "Test", null, false), 1L)
+    private val sessions = MutableStateFlow<SessionState>(signedIn)
     private val homeData = HomeData(
         updated = "2026-10-20",
         hero = listOf(Anime(1, "Home hero", null, null, 2026, null, favorite = false, kind = "tv", episodes = 12, episodesAvailable = 12, genres = emptyList())),
@@ -33,9 +35,29 @@ class HomeScreenTest {
 
     // HomeViewModel starts loading in init, so it is created only after the responses are set up.
     private fun setScreen(onItemClick: (Int) -> Unit = {}) {
-        val model = HomeViewModel(repository, repository)
+        val model = HomeViewModel(repository, repository, sessions)
         vm = model
         compose.setContent { YumeTheme { HomeScreen(onItemClick, {}, model, {}) } }
+    }
+
+    @Test fun guestNeverSeesContinuePlaceholder() {
+        sessions.value = SessionState.Guest
+        val pending = CompletableDeferred<HomeResult>()
+        repository.homeResponse = { pending.await() }
+        setScreen()
+        compose.onNodeWithContentDescription("Загрузка домашнего экрана").assertIsDisplayed()
+        compose.runOnIdle { pending.complete(HomeResult.Success(homeData)) }
+        compose.onNodeWithText("Home hero").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Загрузка продолжения просмотра").assertDoesNotExist()
+        compose.onNodeWithText("Продолжить просмотр").assertDoesNotExist()
+    }
+
+    @Test fun clearingHistoryCanBeCancelled() {
+        setScreen()
+        compose.onNodeWithText("Очистить").performClick()
+        compose.onNodeWithText("Удалить всё").assertIsDisplayed()
+        compose.onNodeWithText("Отмена").performClick()
+        compose.onNodeWithText("Continue 0").assertIsDisplayed()
     }
 
     @Test fun skeletonBecomesHeroWhileProgressKeepsItsOwnPlaceholder() {

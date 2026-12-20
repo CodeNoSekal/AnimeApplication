@@ -1,6 +1,12 @@
 package com.dmitry.yume.presentation.navigation.graphs
 
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dmitry.yume.presentation.screens.catalog.GenresViewState
+import com.dmitry.yume.presentation.screens.ErrorScreen
+import com.dmitry.yume.presentation.screens.catalog.filters.LabelLoading
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -25,6 +31,26 @@ fun NavGraphBuilder.catalogGraph(navController: NavController) {
 
             val catalogViewModel: CatalogViewModel = hiltViewModel(parentEntry)
 
+            val handle = backStackEntry.savedStateHandle
+            val label by handle.getStateFlow<String?>(Destinations.LABEL_NAME, null).collectAsStateWithLifecycle()
+            val name = label
+            if (name != null) {
+                val tag = handle.get<Boolean>(Destinations.LABEL_TAG) == true
+                val state by catalogViewModel.genresState.collectAsStateWithLifecycle()
+                val meta = (state as? GenresViewState.Success)?.meta
+                val entry = (if (tag) meta?.tags else meta?.genres)
+                    ?.firstOrNull { it.name.trim().equals(name, ignoreCase = true) }
+                if (entry != null) {
+                    LaunchedEffect(name, tag, entry.id) {
+                        catalogViewModel.selectLabel(entry.id, tag)
+                        handle.set<String?>(Destinations.LABEL_NAME, null)
+                    }
+                }
+                if (state is GenresViewState.Loading || entry != null) LabelLoading()
+                else ErrorScreen(title = "Не удалось применить фильтр «$name»", onRetry = catalogViewModel::load)
+                return@composable
+            }
+
             CatalogScreen(
                 catalogViewModel = catalogViewModel,
                 onItemClick = { id ->
@@ -34,6 +60,7 @@ fun NavGraphBuilder.catalogGraph(navController: NavController) {
                     navController.navigate(Search.route(Destinations.CATALOG))
                 },
                 onFiltersClick = {
+                    catalogViewModel.beginEditing()
                     navController.navigate(Destinations.FILTERS)
                 }
             )
