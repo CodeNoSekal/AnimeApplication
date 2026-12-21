@@ -46,6 +46,7 @@ fun formatNextEpisode(value: String?, nowMillis: Long = System.currentTimeMillis
 }
 
 fun detailPlaybackLabel(anime: AnimeDetailed): String {
+    if (anime.showWatchOptions) return if (anime.watchLinks.isEmpty()) "Где смотреть" else "Смотреть"
     if (anime.isAvailable) {
         if (anime.kind == "movie") return if (anime.lastEpisodeNumber != null && anime.lastEpisodeNumber > 0) "Продолжить" else "Смотреть"
         return anime.lastEpisodeNumber?.takeIf { it > 0 }?.let { "Продолжить · $it серия" } ?: "Смотреть"

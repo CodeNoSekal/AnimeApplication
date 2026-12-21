@@ -34,9 +34,7 @@ fun PlayButton(
         onClick = { onPlayClick(animeData.id) },
         shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (animeData.isAvailable) colors.accent else colors.accent.copy(
-                alpha = 0.8f
-            ),
+            containerColor = colors.accent,
             disabledContainerColor = colors.surfaceRaised,
             disabledContentColor = colors.textSecondary
         ),
@@ -44,13 +42,13 @@ fun PlayButton(
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
             .heightIn(min = 48.dp),
-        enabled = animeData.isAvailable
+        enabled = animeData.canWatch || animeData.showWatchOptions
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            if (animeData.isAvailable) {
+            if (animeData.canWatch) {
                 Icon(
                     painterResource(
                         id = R.drawable.play_24
@@ -65,6 +63,15 @@ fun PlayButton(
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
         }
+    }
+    if (animeData.licensed) {
+        Text(
+            "Данный материал лицензирован на территории вашей страны",
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp),
+            style = YumeType.sm,
+            color = colors.textSecondary,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
     }
 }
 

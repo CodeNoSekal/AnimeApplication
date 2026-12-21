@@ -34,6 +34,29 @@ class DetailScreenTest {
 
     private var loginRequested = false
 
+    @Test fun restrictedTitleWithoutLinksExplainsAvailability() {
+        displayedAnime.value = anime.copy(regionRestricted = true, isAvailable = false)
+        showScreen()
+        compose.onNodeWithText("Данный материал лицензирован", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Где смотреть").performScrollTo().performClick()
+        compose.onNodeWithText("Ссылок на официальные площадки пока нет", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Вернуться назад").performClick()
+        compose.onNodeWithText("Где смотреть").assertIsDisplayed()
+    }
+
+    @Test fun licensedTitleOpensPlatformsAndReturnsToDetails() {
+        displayedAnime.value = anime.copy(
+            licensed = true, external = true, isAvailable = false,
+            watchLinks = listOf(com.dmitry.yume.domain.models.WatchLink("Сервис", "https://example.org"))
+        )
+        showScreen()
+        compose.onNodeWithText("Данный материал лицензирован", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Смотреть").performScrollTo().performClick()
+        compose.onNodeWithText("Сервис").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Назад").performClick()
+        compose.onNodeWithText("Смотреть").assertIsDisplayed()
+    }
+
     @Test fun guestCanSignInWithoutPersonalErrors() {
         personal.value = StatusViewState.Guest
         showScreen()
@@ -160,6 +183,9 @@ class DetailScreenTest {
         }
         compose.runOnIdle { displayedAnime.value = anime.copy(relations = listOf(related.last())) }
         compose.onNodeWithText("Связанное").assertDoesNotExist()
+        compose.runOnIdle { displayedAnime.value = anime.copy(relations = related.take(3) + related.first()) }
+        compose.onNodeWithText("Связанное").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Показать все").assertDoesNotExist()
         compose.runOnIdle { displayedAnime.value = anime.copy(relations = related) }
         compose.onNodeWithText("Тайтл 1").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Вы тут").assertIsDisplayed()

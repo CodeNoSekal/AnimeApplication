@@ -1,5 +1,6 @@
 package com.dmitry.yume.presentation.navigation.graphs
 
+import com.dmitry.yume.presentation.screens.WatchAccessScreen
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -58,6 +59,7 @@ fun NavGraphBuilder.playbackGraph(navController: NavController) {
                     )
                 }
 
+                is PlaybackCatalogState.Restricted -> WatchAccessScreen(state.access) { navController.popBackStack() }
                 is PlaybackCatalogState.Error -> {
                     val (title, message) = when (state.error) {
                         AppError.NoConnection -> "Нет подключения" to "Проверьте интернет и попробуйте ещё раз"

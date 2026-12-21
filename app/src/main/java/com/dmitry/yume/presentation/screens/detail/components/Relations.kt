@@ -47,7 +47,7 @@ fun Relations(
                 text = "Связанное",
                 style = YumeType.h3
             )
-            TextButton(onClick = onShowAllClick) {
+            if (uniqueItems.size > 3) TextButton(onClick = onShowAllClick) {
                 Text("Показать все", style = YumeType.sm, color = colors.textMuted)
             }
         }

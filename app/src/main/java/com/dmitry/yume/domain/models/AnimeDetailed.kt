@@ -31,4 +31,11 @@ data class AnimeDetailed(
     val nextEpisodeAt: String? = null,
     val lastEpisodeNumber: Int? = null,
     val tags: List<String> = emptyList(),
-)
+    val licensed: Boolean = false,
+    val watchLinks: List<WatchLink> = emptyList(),
+    val external: Boolean = false,
+    val regionRestricted: Boolean = false,
+) {
+    val showWatchOptions get() = external || regionRestricted
+    val canWatch get() = if (external) watchLinks.isNotEmpty() else isAvailable
+}

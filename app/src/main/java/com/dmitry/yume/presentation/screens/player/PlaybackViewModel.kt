@@ -70,6 +70,12 @@ class PlaybackViewModel @Inject constructor(
         viewModelScope.launch {
             _animeDetails.value = when (val result = animeRepository.getAnimeById(currentAnimeId)) {
                 is AnimeDetailResult.Success -> result.anime
+                is AnimeDetailResult.Restricted -> {
+                    loadJob?.cancel()
+                    resolveJob?.cancel()
+                    _catalogState.value = PlaybackCatalogState.Restricted(result.access)
+                    null
+                }
                 is AnimeDetailResult.Error -> null
             }
         }
@@ -97,6 +103,8 @@ class PlaybackViewModel @Inject constructor(
                         playbackPreference = playbackPreference
                     )
                 }
+                is PlaybackCatalogResult.Restricted ->
+                    _catalogState.value = PlaybackCatalogState.Restricted(playbackCatalogResult.access)
                 is PlaybackCatalogResult.Error ->
                     _catalogState.value = PlaybackCatalogState.Error(playbackCatalogResult.error)
             }
@@ -158,6 +166,8 @@ class PlaybackViewModel @Inject constructor(
                     }
                 }
 
+                is ResolvedPlaybackResult.Restricted ->
+                    _catalogState.value = PlaybackCatalogState.Restricted(result.access)
                 is ResolvedPlaybackResult.Error -> {
                     _playbackState.update {
                         it.copy(

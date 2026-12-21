@@ -1,5 +1,6 @@
 package com.dmitry.yume.domain.repository
 
+import com.dmitry.yume.domain.models.WatchRestriction
 import androidx.paging.PagingData
 import com.dmitry.yume.domain.models.Anime
 import com.dmitry.yume.domain.models.AnimeDetailed
@@ -22,6 +23,7 @@ interface AnimeRepository {
 
 
 sealed interface AnimeDetailResult {
+    data class Restricted(val access: WatchRestriction) : AnimeDetailResult
     data class Success(
         val anime: AnimeDetailed
     ) : AnimeDetailResult

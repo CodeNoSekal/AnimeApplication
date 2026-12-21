@@ -75,7 +75,7 @@ class SearchViewModel @Inject constructor(
                                     myScore = anime.score,
                                 )
                             }
-                            is AnimeDetailResult.Error -> null
+                            is AnimeDetailResult.Restricted, is AnimeDetailResult.Error -> null
                         }
                     }
                 }.awaitAll().filterNotNull()

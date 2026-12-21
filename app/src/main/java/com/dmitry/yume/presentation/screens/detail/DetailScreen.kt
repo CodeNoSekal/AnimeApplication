@@ -1,5 +1,7 @@
 package com.dmitry.yume.presentation.screens.detail
 
+import com.dmitry.yume.presentation.screens.WatchAccessScreen
+import com.dmitry.yume.domain.models.WatchRestriction
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -59,6 +61,7 @@ fun DetailScreen(
     onLoginClick: () -> Unit = {},
     onLabelClick: (String, Boolean) -> Unit = { _, _ -> },
 ) {
+    var showPlatforms by rememberSaveable(animeData.id) { mutableStateOf(false) }
     var showStatusSheet by rememberSaveable(animeData.id) { mutableStateOf(false) }
     var showAllRelations by rememberSaveable(animeData.id) { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
@@ -73,6 +76,11 @@ fun DetailScreen(
             snackbar.showSnackbar(it)
             onErrorDismiss()
         }
+    }
+    if (showPlatforms && animeData.showWatchOptions) {
+        BackHandler { showPlatforms = false }
+        WatchAccessScreen(WatchRestriction.Regional(animeData.watchLinks)) { showPlatforms = false }
+        return
     }
     BackHandler(enabled = showAllRelations) { showAllRelations = false }
     if (showAllRelations) {
@@ -103,7 +111,7 @@ fun DetailScreen(
                     onFavoriteClick = onFavoriteClick,
                     onStatusClick = { showStatusSheet = true },
                     onScoreClick = onScoreClick,
-                    onPlayClick = onPlayClick,
+                    onPlayClick = { if (animeData.showWatchOptions) showPlatforms = true else onPlayClick(it) },
                     onRelationClick = onRelationClick,
                     onAllRelationsClick = { showAllRelations = true },
                     onRetryPersonal = onRetryPersonal,

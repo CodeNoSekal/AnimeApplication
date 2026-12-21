@@ -94,6 +94,10 @@ class DetailViewModel internal constructor(
             if (_state.value !is DetailViewState.Success) _state.value = DetailViewState.Loading
             when (val result = animeRepository.getAnimeById(currentId)) {
                 is AnimeDetailResult.Success -> _state.value = DetailViewState.Success(result.anime)
+                is AnimeDetailResult.Restricted -> {
+                    _state.value = DetailViewState.Restricted(result.access)
+                    return@launch
+                }
                 is AnimeDetailResult.Error ->
                     if (_state.value !is DetailViewState.Success) _state.value = DetailViewState.Error(result.error)
             }

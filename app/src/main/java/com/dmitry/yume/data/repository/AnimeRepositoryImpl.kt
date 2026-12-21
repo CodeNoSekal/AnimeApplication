@@ -1,5 +1,6 @@
 package com.dmitry.yume.data.repository
 
+import com.dmitry.yume.data.response.watchRestriction
 import android.util.Log
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
@@ -69,6 +70,7 @@ class AnimeRepositoryImpl @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception){
+            e.watchRestriction()?.let { return AnimeDetailResult.Restricted(it) }
             return AnimeDetailResult.Error(e.toAppError())
         }
     }

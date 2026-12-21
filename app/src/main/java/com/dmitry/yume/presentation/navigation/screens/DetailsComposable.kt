@@ -1,5 +1,6 @@
 package com.dmitry.yume.presentation.navigation.screens
 
+import com.dmitry.yume.presentation.screens.WatchAccessScreen
 import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -60,6 +61,7 @@ fun NavGraphBuilder.detailsComposable(parent: String, navController: NavControll
                         navController.navigate(Details.build(parent, id)) }
                 )
             }
+            is DetailViewState.Restricted -> WatchAccessScreen(state.access) { navController.popBackStack() }
             is DetailViewState.Error -> {
                 val (title, message) = when (state.error) {
                     AppError.NoConnection -> "Нет подключения" to "Проверьте интернет и попробуйте ещё раз"

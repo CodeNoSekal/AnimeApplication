@@ -79,6 +79,9 @@ data class AnimeDetailResponse(
 
     @param:Json(name = "is_available")
     val isAvailable: Boolean = false,
+    @param:Json(name = "is_licensed") val licensed: Boolean = false,
+    @param:Json(name = "playback_mode") val mode: String? = null,
+    @param:Json(name = "watch_links") val links: List<OfficialLinkResponse> = emptyList(),
     @param:Json(name = "has_kodik")
     val hasKodik: Boolean = false,
     @param:Json(name = "has_libria")
@@ -152,7 +155,11 @@ fun AnimeDetailResponse.toDomain(): AnimeDetailed{
         tags = tags.orEmpty(),
         studios = studios,
         rating = displayRating ?: rating,
-        isAvailable = isAvailable,
+        isAvailable = isAvailable && (mode == null || mode == "internal"),
+        licensed = licensed,
+        regionRestricted = mode == "restricted",
+        external = mode == "external" || (mode == null && licensed),
+        watchLinks = links.watchLinks(),
         hasKodik = hasKodik,
         hasLibria = hasLibria,
         watchStatus = WatchStatus.fromRaw(watchStatus),

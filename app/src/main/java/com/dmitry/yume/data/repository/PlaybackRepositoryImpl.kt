@@ -1,5 +1,6 @@
 package com.dmitry.yume.data.repository
 
+import com.dmitry.yume.data.response.watchRestriction
 import android.util.Log
 import com.dmitry.yume.data.api.PlaybackApi
 import com.dmitry.yume.data.request.ResolvePlaybackRequest
@@ -22,6 +23,7 @@ class PlaybackRepositoryImpl @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception){
+            e.watchRestriction()?.let { return PlaybackCatalogResult.Restricted(it) }
             return PlaybackCatalogResult.Error(e.toAppError())
         }
     }
@@ -43,7 +45,8 @@ class PlaybackRepositoryImpl @Inject constructor(
             throw e
         } catch (e: Exception){
             Log.e("PlaybackRepository", "resolvePlayback failed", e)
-            return ResolvedPlaybackResult.Error(e.message ?: "Не удалось загрузить плеер")
+            e.watchRestriction()?.let { return ResolvedPlaybackResult.Restricted(it) }
+            return ResolvedPlaybackResult.Error("Не удалось загрузить плеер")
         }
     }
 }
